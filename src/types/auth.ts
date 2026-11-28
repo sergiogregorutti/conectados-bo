@@ -12,6 +12,10 @@ export interface AuthState {
 }
 
 export interface AuthContextType extends AuthState {
-  signIn: (email: string, password: string) => Promise<{ error: Error | null; isAdmin: boolean }>
+  signIn: (
+    email: string,
+    password: string,
+    captchaToken?: string | null,
+  ) => Promise<{ error: Error | null; isAdmin: boolean }>
   signOut: () => Promise<void>
 }

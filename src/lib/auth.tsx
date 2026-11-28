@@ -43,10 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string, captchaToken?: string | null) => {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
+      // Obligatorio con el CAPTCHA de Supabase Auth prendido (ver CaptchaWidget).
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     })
     const tokenRole = getRoleFromToken(data.session)
     return { error: error as Error | null, isAdmin: tokenRole === 'ADMIN' }
