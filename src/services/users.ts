@@ -23,6 +23,7 @@ export const usersService = {
     if (filters?.search) params.append('search', filters.search)
     if (filters?.premium !== undefined) params.append('premium', String(filters.premium))
     if (filters?.status) params.append('status', filters.status)
+    if (filters?.realPerson) params.append('realPerson', filters.realPerson)
     if (filters?.page) params.append('page', String(filters.page))
     if (filters?.limit) params.append('limit', String(filters.limit))
     if (filters?.sortBy) params.append('sortBy', filters.sortBy)
