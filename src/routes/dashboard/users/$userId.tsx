@@ -175,6 +175,10 @@ function UserHeader({ user }: { user: UserDetail }) {
           {user.disabledAt && (
             <InfoLine label="Deshabilitado el" value={formatDate(user.disabledAt)} />
           )}
+          <InfoLine
+            label="Persona real"
+            value={user.realPersonVerifiedAt ? formatDate(user.realPersonVerifiedAt) : 'Sin verificar'}
+          />
         </div>
         <div className="flex w-full flex-wrap gap-2 md:w-auto md:ml-auto">
           <Button variant="outline" onClick={() => setPhotosOpen(true)}>

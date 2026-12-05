@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import {
+  BadgeCheck,
   Ban,
   ChevronLeft,
   ChevronRight,
@@ -77,6 +78,7 @@ const usersSearchSchema = z.object({
   search: z.string().default('').catch(''),
   premium: z.enum(['all', 'premium', 'free']).default('all').catch('all'),
   status: z.enum(['active', 'disabled', 'all']).default('all').catch('all'),
+  realPerson: z.enum(['all', 'verified', 'unverified']).default('all').catch('all'),
   sortBy: z
     .enum(['createdAt', 'premiumUntil', 'totalSpent'])
     .default('createdAt')
@@ -112,6 +114,7 @@ function UsersPage() {
     premium:
       premiumFilter === 'all' ? undefined : premiumFilter === 'premium',
     status: statusFilter,
+    realPerson: search.realPerson === 'all' ? undefined : search.realPerson,
     sortBy,
     sortOrder,
   })
@@ -138,6 +141,10 @@ function UsersPage() {
 
   const handleStatusChange = (value: UserStatusFilter) => {
     navigate({ search: (prev) => ({ ...prev, status: value, page: 1 }), replace: true })
+  }
+
+  const handleRealPersonChange = (value: 'all' | 'verified' | 'unverified') => {
+    navigate({ search: (prev) => ({ ...prev, realPerson: value, page: 1 }), replace: true })
   }
 
   const handleSortByChange = (value: UserSortBy) => {
@@ -194,6 +201,19 @@ function UsersPage() {
             <SelectItem value="all">Todos</SelectItem>
             <SelectItem value="active">Activos</SelectItem>
             <SelectItem value="disabled">Deshabilitados</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select
+          value={search.realPerson}
+          onValueChange={(v) => handleRealPersonChange(v as 'all' | 'verified' | 'unverified')}
+        >
+          <SelectTrigger className="w-[170px]">
+            <SelectValue placeholder="Persona real" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Persona real: todos</SelectItem>
+            <SelectItem value="verified">Persona real</SelectItem>
+            <SelectItem value="unverified">Sin verificar</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sortBy} onValueChange={(v) => handleSortByChange(v as UserSortBy)}>
@@ -329,7 +349,15 @@ function UserRow({ user }: { user: User }) {
           </Link>
           <div className="min-w-0">
             <Link to="/dashboard/users/$userId" params={{ userId: user.id }}>
-              <p className="font-medium truncate hover:underline">{user.name ?? 'Sin nombre'}</p>
+              <p className="font-medium truncate hover:underline">
+                {user.name ?? 'Sin nombre'}
+                {user.realPersonVerifiedAt && (
+                  <BadgeCheck
+                    className="ml-1 inline h-4 w-4 text-sky-500 align-text-bottom"
+                    aria-label="Persona real"
+                  />
+                )}
+              </p>
             </Link>
             <div className="flex items-center gap-1">
               <p className="font-mono text-xs text-muted-foreground truncate">{user.id}</p>
