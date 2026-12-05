@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useAuth } from '@/lib/auth'
+import { CaptchaWidget } from '@/components/CaptchaWidget'
+import { TURNSTILE_SITE_KEY } from '@/lib/captcha'
 
 export const Route = createFileRoute('/')({
   beforeLoad: ({ context }) => {
@@ -37,6 +39,8 @@ function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaResetKey, setCaptchaResetKey] = useState(0)
 
   // Una vez que la sesión se hidrata desde localStorage, redirigir al dashboard.
   useEffect(() => {
@@ -56,9 +60,18 @@ function Login() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError('Estamos verificando que no seas un robot. Esperá un segundo y probá de nuevo.')
+      return
+    }
+
     setIsLoading(true)
 
-    const { error, isAdmin } = await signIn(email, password)
+    const { error, isAdmin } = await signIn(email, password, captchaToken)
+    // El token es de un solo uso: el próximo intento necesita otro.
+    setCaptchaToken(null)
+    setCaptchaResetKey((key) => key + 1)
 
     if (error) {
       setError(error.message)
@@ -113,6 +126,7 @@ function Login() {
                 required
               />
             </div>
+            <CaptchaWidget resetKey={captchaResetKey} onToken={setCaptchaToken} />
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? 'Ingresando...' : 'Ingresar'}
             </Button>
