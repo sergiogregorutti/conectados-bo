@@ -124,7 +124,7 @@ function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="page-header flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Notificaciones</h1>
           <p className="text-muted-foreground">Historial de envíos a los usuarios</p>
@@ -142,7 +142,7 @@ function NotificationsPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      <div className="filter-bar flex flex-wrap gap-4">
         <Input
           placeholder="Buscar por título o texto"
           aria-label="Buscar por título o texto"
@@ -264,7 +264,7 @@ function NotificationsPage() {
       </div>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="page-header flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Mostrando {(pagination.page - 1) * pagination.limit + 1} a{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} de{' '}

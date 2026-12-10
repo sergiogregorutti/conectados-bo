@@ -88,7 +88,7 @@ function UserDetailPage() {
 
       <UserHeader user={data} />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
         <StatCard label="Swipes" value={formatNumber(data.swipesCount)} />
         <StatCard label="Matches" value={formatNumber(data.matchesCount)} />
         <StatCard
@@ -136,14 +136,15 @@ function UserHeader({ user }: { user: UserDetail }) {
 
   return (
     <Card>
-      <CardContent className="flex flex-wrap items-center gap-6 pt-6">
-        <Avatar size="lg" className="size-20">
+      <CardContent className="flex flex-col gap-6 pt-6 lg:flex-row lg:flex-wrap lg:items-center">
+        <div className="flex min-w-0 items-center gap-4 lg:flex-1">
+        <Avatar size="lg" className="size-16 shrink-0 sm:size-20">
           {user.photoUrl ? <AvatarImage src={user.photoUrl} alt={user.name ?? ''} /> : null}
           <AvatarFallback className="text-xl">{initials || '?'}</AvatarFallback>
         </Avatar>
-        <div className="flex-1 min-w-0 space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold">{user.name ?? 'Sin nombre'}</h1>
+            <h1 className="break-words text-xl font-bold sm:text-2xl">{user.name ?? 'Sin nombre'}</h1>
             {premiumStatus === 'active' && <Badge className="border-transparent bg-premium text-premium-foreground">Premium</Badge>}
             {premiumStatus === 'expired' && (
               <Badge variant="outline" className="text-muted-foreground">
@@ -163,10 +164,11 @@ function UserHeader({ user }: { user: UserDetail }) {
               </Badge>
             )}
           </div>
-          <p className="text-sm text-muted-foreground font-mono break-all">{user.id}</p>
-          <p className="text-sm text-muted-foreground">{user.email ?? 'Sin email'}</p>
+          <p className="break-all font-mono text-xs text-muted-foreground sm:text-sm">{user.id}</p>
+          <p className="break-all text-sm text-muted-foreground">{user.email ?? 'Sin email'}</p>
         </div>
-        <Separator orientation="vertical" className="hidden h-20 md:block" />
+        </div>
+        <Separator orientation="vertical" className="hidden h-20 lg:block" />
         <div className="grid gap-2 text-sm">
           <InfoLine label="Plan" value={planLabel} />
           <InfoLine label="Tienda" value={user.currentProvider ?? '—'} />
@@ -180,7 +182,7 @@ function UserHeader({ user }: { user: UserDetail }) {
             value={user.realPersonVerifiedAt ? formatDate(user.realPersonVerifiedAt) : 'Sin verificar'}
           />
         </div>
-        <div className="flex w-full flex-wrap gap-2 md:w-auto md:ml-auto">
+        <div className="flex w-full flex-wrap gap-2 [&>button]:flex-1 sm:[&>button]:flex-none lg:ml-auto lg:w-auto">
           <Button variant="outline" onClick={() => setPhotosOpen(true)}>
             <Images className="mr-2 h-4 w-4" />
             Ver fotos
@@ -242,7 +244,7 @@ function UserHeader({ user }: { user: UserDetail }) {
 function InfoLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-muted-foreground w-36">{label}</span>
+      <span className="w-40 shrink-0 text-muted-foreground">{label}</span>
       <span className="font-medium">{value}</span>
     </div>
   )

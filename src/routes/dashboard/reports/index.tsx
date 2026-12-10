@@ -87,7 +87,7 @@ function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="page-header flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Reportados</h1>
           <p className="text-muted-foreground">
@@ -99,7 +99,7 @@ function ReportsPage() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      <div className="filter-bar flex flex-wrap gap-4">
         <Input
           placeholder="Nombre, email completo o ID"
           aria-label="Buscar por nombre, email completo o ID"
@@ -190,7 +190,7 @@ function ReportsPage() {
       </div>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="page-header flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Mostrando {(pagination.page - 1) * pagination.limit + 1} a{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} de{' '}
