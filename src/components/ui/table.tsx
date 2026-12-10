@@ -2,13 +2,42 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// En celular cada fila se muestra como una tarjeta (ver index.css). Para eso
+// cada celda necesita el título de su columna: se copia del encabezado a
+// `data-label`, y se vuelve a copiar cuando cambian las filas.
+function useCellLabels(ref: React.RefObject<HTMLTableElement | null>) {
+  React.useEffect(() => {
+    const table = ref.current
+    if (!table) return
+    const apply = () => {
+      const labels = Array.from(table.querySelectorAll("thead th")).map(
+        (th) => th.textContent?.trim() ?? ""
+      )
+      table.querySelectorAll("tbody tr").forEach((row) => {
+        Array.from(row.children).forEach((cell, index) => {
+          if (cell.hasAttribute("colspan")) return
+          const label = labels[index] ?? ""
+          if (cell.getAttribute("data-label") !== label) cell.setAttribute("data-label", label)
+        })
+      })
+    }
+    apply()
+    const observer = new MutationObserver(apply)
+    observer.observe(table, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [ref])
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const ref = React.useRef<HTMLTableElement>(null)
+  useCellLabels(ref)
   return (
     <div
       data-slot="table-container"
       className="relative w-full overflow-x-auto"
     >
       <table
+        ref={ref}
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}

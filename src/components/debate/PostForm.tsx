@@ -192,7 +192,7 @@ export function PostForm({ defaultValues, onSubmit, isLoading }: PostFormProps) 
               >
                 <div className="mb-3 text-4xl text-muted-foreground">🖼️</div>
                 <p className="text-sm font-medium">
-                  Haz clic para seleccionar imágenes ({selectedFiles.length}/
+                  Tocá para seleccionar imágenes ({selectedFiles.length}/
                   {MAX_POST_IMAGES})
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, WebP, GIF</p>

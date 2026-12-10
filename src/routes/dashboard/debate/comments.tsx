@@ -97,7 +97,7 @@ function CommentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="page-header flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Comentarios</h1>
           <p className="text-muted-foreground">
@@ -110,7 +110,7 @@ function CommentsPage() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="filter-bar flex flex-wrap items-center gap-4">
         <Input
           placeholder="Buscar por texto o autor"
           aria-label="Buscar por texto del comentario o nombre del autor"
@@ -245,7 +245,7 @@ function CommentsPage() {
 
       {/* Paginación */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="page-header flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Mostrando {(pagination.page - 1) * pagination.limit + 1} a{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} de{' '}

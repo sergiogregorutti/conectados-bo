@@ -328,8 +328,8 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
             {selectedFile
               ? selectedFile.name
               : defaultValues
-                ? 'Haz clic para reemplazar el archivo'
-                : 'Haz clic para seleccionar un archivo'}
+                ? 'Tocá para reemplazar el archivo'
+                : 'Tocá para seleccionar un archivo'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {mediaType === 'video' ? 'Solo MP4 (H.264 + AAC)' : 'JPG, PNG, WebP, GIF'}
@@ -370,7 +370,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
         )}
         <p className="text-sm text-muted-foreground">
           URL a la que se redirige al hacer clic. Debe ser <strong>https</strong> (ej:
-          https://ejemplo.com). Si se deja vacío, el ad no será clickeable.
+          https://ejemplo.com). Si se deja vacío, el anuncio no lleva a ningún lado.
         </p>
       </div>
 

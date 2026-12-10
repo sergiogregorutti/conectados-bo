@@ -140,7 +140,7 @@ function AdsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="page-header flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Anuncios</h1>
           <p className="text-muted-foreground">
@@ -161,7 +161,7 @@ function AdsPage() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-wrap gap-4">
+      <div className="filter-bar flex flex-wrap gap-4">
         <Input
           placeholder="Buscar por título"
           aria-label="Buscar por título"
@@ -245,10 +245,10 @@ function AdsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={ad.type === 'interstitial' ? 'default' : 'secondary'}>
-                      {ad.type}
+                      {ad.type === 'interstitial' ? 'Pantalla completa' : 'Banner'}
                     </Badge>
                     <Badge variant="outline" className="ml-1">
-                      {ad.mediaType}
+                      {ad.mediaType === 'video' ? 'Video' : 'Imagen'}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -312,7 +312,7 @@ function AdsPage() {
 
       {/* Paginación */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="page-header flex items-start justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             Mostrando {((pagination.page - 1) * pagination.limit) + 1} a{' '}
             {Math.min(pagination.page * pagination.limit, pagination.total)} de{' '}

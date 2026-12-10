@@ -134,7 +134,7 @@ function StorePurchasesPage() {
         <div className="space-y-1.5">
           <p>
             <strong>Usala cuando</strong> un usuario avisa que Google o Apple le cobraron pero la
-            app le sigue mostrando "Free" (no premium).
+            app le sigue mostrando "Gratis" (sin premium).
           </p>
           <p>
             <strong>No la uses</strong> si lo que querés es regalar premium sin que haya un cobro

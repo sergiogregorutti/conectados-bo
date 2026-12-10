@@ -134,3 +134,139 @@
     letter-spacing: -0.01em;
   }
 }
+
+/* Tablas en celular: cada fila es una tarjeta y cada celda una línea
+   "Columna: valor". El título de la columna llega en data-label (ver
+   components/ui/table.tsx). La primera celda es el encabezado de la tarjeta. */
+@media (max-width: 639px) {
+  :has(> [data-slot='table-container']) {
+    border: 0 !important;
+    background: transparent;
+  }
+  [data-slot='table-container'] {
+    overflow-x: visible;
+  }
+  [data-slot='table'] thead {
+    display: block;
+    white-space: nowrap;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-slot='table'],
+  [data-slot='table'] tbody {
+    display: block;
+  }
+  [data-slot='table'] tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+  [data-slot='table'] tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-slot='table'] tbody td::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  [data-slot='table'] tbody td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+  [data-slot='table'] tbody td:first-child::before,
+  [data-slot='table'] tbody td[colspan]::before,
+  [data-slot='table'] tbody td[data-label='']::before,
+  [data-slot='table'] tbody td[data-label='Acciones']::before {
+    content: none;
+  }
+  [data-slot='table'] tbody td[colspan] {
+    grid-column: 1 / -1;
+    align-items: center;
+    border: 0;
+    padding: 1rem 0;
+    text-align: center;
+  }
+  /* Acciones: al pie de la tarjeta, a la derecha. */
+  [data-slot='table'] tbody td[data-label='']:not(:first-child),
+  [data-slot='table'] tbody td[data-label='Acciones'] {
+    grid-column: 1 / -1;
+    align-items: flex-end;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  [data-slot='table'] tbody td:first-child {
+    align-items: stretch;
+  }
+  [data-slot='table'] tbody td * {
+    max-width: 100%;
+    min-width: 0;
+  }
+  [data-slot='table'] tbody td .font-mono {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-slot='table'] tbody td[data-label='']:not(:first-child),
+  [data-slot='table'] tbody td[data-label='Acciones'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* Filtros: dos por fila, la búsqueda a todo el ancho. */
+  .filter-bar {
+    gap: 0.625rem;
+  }
+  .filter-bar > * {
+    flex: 1 1 calc(50% - 0.3125rem);
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
+  }
+  .filter-bar > input:first-child,
+  .filter-bar > div:has(> input[type='date']) {
+    flex-basis: 100%;
+  }
+  .filter-bar > div:has(> input[type='date']) > input {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+  }
+  .page-header {
+    flex-wrap: wrap;
+  }
+  .page-header > :first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .page-header > :last-child:not(:first-child) {
+    flex-shrink: 0;
+  }
+  .page-header h1 {
+    font-size: 1.375rem;
+  }
+}
