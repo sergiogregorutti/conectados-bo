@@ -208,7 +208,7 @@ export function PostImagesManager({ postId, images }: PostImagesManagerProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar esta imagen?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. La imagen será eliminada permanentemente del post.
+              Esta acción no se puede deshacer. La imagen se elimina del post para siempre.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

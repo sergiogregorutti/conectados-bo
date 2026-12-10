@@ -38,7 +38,7 @@ function EditAdPage() {
   if (!data?.data) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Ad no encontrado</p>
+        <p className="text-muted-foreground">Anuncio no encontrado</p>
       </div>
     )
   }
@@ -46,9 +46,9 @@ function EditAdPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Editar Ad</h1>
+        <h1 className="text-2xl font-bold">Editar anuncio</h1>
         <p className="text-muted-foreground">
-          Modifica los datos del anuncio
+          Modificá los datos del anuncio
         </p>
       </div>
 

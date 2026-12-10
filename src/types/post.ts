@@ -49,6 +49,7 @@ export interface PostsFilters {
   page?: number
   limit?: number
   status?: PostStatus
+  search?: string
 }
 
 // API Response types

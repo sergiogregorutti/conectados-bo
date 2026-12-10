@@ -28,7 +28,7 @@ export function useCreateAd() {
     mutationFn: (data: CreateAdDto) => adsService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY] })
-      toast.success('Ad creado correctamente')
+      toast.success('Anuncio creado correctamente')
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, 'No se pudo crear el ad'))
@@ -45,7 +45,7 @@ export function useUpdateAd() {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY] })
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, id] })
-      toast.success('Ad actualizado correctamente')
+      toast.success('Anuncio actualizado correctamente')
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, 'No se pudo actualizar el ad'))
@@ -60,7 +60,7 @@ export function useDeleteAd() {
     mutationFn: (id: string) => adsService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY] })
-      toast.success('Ad eliminado correctamente')
+      toast.success('Anuncio eliminado correctamente')
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, 'No se pudo eliminar el ad'))

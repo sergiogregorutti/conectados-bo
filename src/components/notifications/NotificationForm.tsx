@@ -174,7 +174,7 @@ export function NotificationForm({ onReview }: Props) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="body">Cuerpo</Label>
+        <Label htmlFor="body">Texto</Label>
         <Textarea
           id="body"
           rows={3}
@@ -189,7 +189,7 @@ export function NotificationForm({ onReview }: Props) {
         </p>
         <p
           className={`text-xs text-right ${
-            body.length > BODY_SAFE_LIMIT ? 'text-amber-500' : 'text-muted-foreground'
+            body.length > BODY_SAFE_LIMIT ? 'text-amber-700' : 'text-muted-foreground'
           }`}
         >
           {body.length}/{BODY_MAX}
@@ -290,7 +290,7 @@ export function NotificationForm({ onReview }: Props) {
           {testMutation.data.results.map((r) => (
             <li key={r.userId} className="flex items-center justify-between gap-2">
               <span className="font-mono text-xs text-muted-foreground">{r.userId}</span>
-              <span className={r.sent ? 'text-green-500' : 'text-destructive'}>
+              <span className={r.sent ? 'text-green-700' : 'text-destructive'}>
                 {r.sent ? 'Enviado' : 'No se pudo enviar'}
               </span>
             </li>

@@ -192,21 +192,21 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
         </Label>
         <Input
           id="title"
-          placeholder="Nombre del ad"
+          placeholder="Nombre del anuncio"
           {...register('title', { required: 'El título es requerido' })}
         />
         {errors.title && (
           <p className="text-sm text-destructive">{errors.title.message}</p>
         )}
         <p className="text-sm text-muted-foreground">
-          Nombre interno para identificar el ad
+          Nombre interno para identificar el anuncio
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label>
-            Tipo de Ad
+            Tipo de anuncio
             <Required />
           </Label>
           <Controller
@@ -219,19 +219,19 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="banner">Banner</SelectItem>
-                  <SelectItem value="interstitial">Interstitial</SelectItem>
+                  <SelectItem value="interstitial">Pantalla completa</SelectItem>
                 </SelectContent>
               </Select>
             )}
           />
           <p className="text-sm text-muted-foreground">
-            Banner: en el stack. Interstitial: pantalla completa
+            Banner: aparece entre los perfiles. Pantalla completa: ocupa toda la pantalla
           </p>
         </div>
 
         <div className="space-y-2">
           <Label>
-            Tipo de Media
+            Formato
             <Required />
           </Label>
           <Controller
@@ -253,15 +253,15 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
       </div>
 
       <div
-        className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm"
+        className="flex gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm"
         role="alert"
       >
-        <TriangleAlert className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
+        <TriangleAlert className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700" />
         <div className="space-y-1.5">
-          <p className="font-semibold text-amber-200">
+          <p className="font-semibold text-amber-900">
             Requisitos obligatorios del archivo — leer antes de subir
           </p>
-          <ul className="list-disc space-y-1 pl-4 text-amber-100/90">
+          <ul className="list-disc space-y-1 pl-4 text-amber-900">
             <li>
               Tamaño: <strong>{DIMENSION_SPEC[adType]}</strong>. La imagen/video se recorta en
               modo "cover" dentro de ese marco: centrá lo importante, los bordes se pueden perder.
@@ -290,7 +290,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
 
       <div className="space-y-2">
         <Label>
-          Archivo de Media
+          Archivo
           <Required />
         </Label>
         <input
@@ -315,7 +315,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
             ) : (
               <img
                 src={previewUrl}
-                alt="Preview"
+                alt="Vista previa"
                 className="mb-3 max-h-40 max-w-full rounded object-contain"
               />
             )
@@ -354,7 +354,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="destinationUrl">URL de Destino (opcional)</Label>
+        <Label htmlFor="destinationUrl">Enlace de destino (opcional)</Label>
         <Input
           id="destinationUrl"
           placeholder="https://..."
@@ -369,7 +369,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
           <p className="text-sm text-destructive">{errors.destinationUrl.message}</p>
         )}
         <p className="text-sm text-muted-foreground">
-          URL a la que se redirige al hacer click. Debe ser <strong>https</strong> (ej:
+          URL a la que se redirige al hacer clic. Debe ser <strong>https</strong> (ej:
           https://ejemplo.com). Si se deja vacío, el ad no será clickeable.
         </p>
       </div>
@@ -377,7 +377,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="startsAt">
-            Fecha de Inicio
+            Fecha de inicio
             <Required />
           </Label>
           <Controller
@@ -400,7 +400,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
 
         <div className="space-y-2">
           <Label htmlFor="endsAt">
-            Fecha de Fin
+            Fecha de fin
             <Required />
           </Label>
           <Controller
@@ -474,7 +474,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
         <div className="space-y-0.5">
           <Label>Activo</Label>
           <p className="text-sm text-muted-foreground">
-            El ad se mostrará a los usuarios cuando esté activo
+            El anuncio se muestra a los usuarios cuando está activo
           </p>
         </div>
         <Controller
@@ -488,7 +488,7 @@ export function AdForm({ defaultValues, onSubmit, isLoading }: AdFormProps) {
 
       <div className="flex gap-4">
         <Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Guardando...' : defaultValues ? 'Guardar cambios' : 'Crear Ad'}
+          {isLoading ? 'Guardando...' : defaultValues ? 'Guardar cambios' : 'Crear anuncio'}
         </Button>
         <Button type="button" variant="outline" asChild>
           <Link to="/dashboard/campaigns">Cancelar</Link>

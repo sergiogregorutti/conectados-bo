@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
+import { Input } from '@/components/ui/input'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { ChevronLeft, ChevronRight, HelpCircle, Plus, RefreshCw, X } from 'lucide-react'
 import { useCancelNotification, useNotifications } from '@/hooks/useNotifications'
 import { formatScheduledLabel } from '@/lib/notificationSchedule'
@@ -54,6 +56,9 @@ const notificationsSearchSchema = z.object({
     .enum(['all', 'ANNOUNCEMENT', 'REMINDER', 'DEBATE_POST'])
     .default('all')
     .catch('all'),
+  search: z.string().max(100).default('').catch(''),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default('').catch(''),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default('').catch(''),
 })
 
 export const Route = createFileRoute('/dashboard/notifications/')({
@@ -82,6 +87,9 @@ function NotificationsPage() {
     limit: ITEMS_PER_PAGE,
     status: statusFilter,
     type: typeFilter,
+    search: search.search || undefined,
+    from: search.from || undefined,
+    to: search.to || undefined,
   })
 
   const cancelMutation = useCancelNotification()
@@ -91,6 +99,14 @@ function NotificationsPage() {
 
   const setPage = (next: number) => {
     navigate({ search: (prev) => ({ ...prev, page: next }) })
+  }
+
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
+
+  const onFilterChange = (patch: Partial<z.infer<typeof notificationsSearchSchema>>) => {
+    navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   }
 
   const handleStatusChange = (v: NotificationsFilterStatus) => {
@@ -127,6 +143,34 @@ function NotificationsPage() {
       </div>
 
       <div className="flex flex-wrap gap-4">
+        <Input
+          placeholder="Buscar por título o texto"
+          aria-label="Buscar por título o texto"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="w-full sm:w-[260px]"
+        />
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            aria-label="Fecha de creación desde"
+            title="Fecha de creación desde"
+            className="w-[150px]"
+            value={search.from}
+            max={search.to || undefined}
+            onChange={(e) => onFilterChange({ from: e.target.value })}
+          />
+          <span className="text-sm text-muted-foreground">a</span>
+          <Input
+            type="date"
+            aria-label="Fecha de creación hasta"
+            title="Fecha de creación hasta"
+            className="w-[150px]"
+            value={search.to}
+            min={search.from || undefined}
+            onChange={(e) => onFilterChange({ to: e.target.value })}
+          />
+        </div>
         <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as NotificationsFilterStatus)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Estado" />

@@ -216,7 +216,7 @@ export function PostForm({ defaultValues, onSubmit, isLoading }: PostFormProps) 
         <Textarea
           id="description"
           rows={4}
-          placeholder="Escribe el texto del post de debate..."
+          placeholder="Escribí el texto del post de debate..."
           {...register('description', {
             required: 'La descripción es requerida',
             maxLength: { value: 2000, message: 'Máximo 2000 caracteres' },
@@ -253,7 +253,7 @@ export function PostForm({ defaultValues, onSubmit, isLoading }: PostFormProps) 
           }}
         />
         <p className="text-sm text-muted-foreground">
-          Si la fecha es futura, el post quedará programado
+          Si la fecha es futura, el post queda programado
         </p>
       </div>
 
@@ -261,7 +261,7 @@ export function PostForm({ defaultValues, onSubmit, isLoading }: PostFormProps) 
         <div className="space-y-0.5">
           <Label>Activo</Label>
           <p className="text-sm text-muted-foreground">
-            El post se mostrará a los usuarios cuando esté activo
+            El post se muestra a los usuarios cuando está activo
           </p>
         </div>
         <Controller

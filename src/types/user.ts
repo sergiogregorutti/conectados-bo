@@ -1,7 +1,10 @@
 import type { Pagination } from './ad'
 
 export type UserStatusFilter = 'active' | 'disabled' | 'all'
-export type UserSortBy = 'createdAt' | 'premiumUntil' | 'totalSpent'
+export type RealPersonFilter = 'verified' | 'unverified'
+export type UserSortBy = 'createdAt' | 'premiumUntil' | 'lastOnlineAt'
+export type UserGender = 'MALE' | 'FEMALE' | 'NON_BINARY' | 'TRANS_MALE' | 'TRANS_FEMALE'
+export type UserLastOnlineFilter = '24h' | '7d' | '30d' | 'inactive30d'
 export type UserSortOrder = 'asc' | 'desc'
 
 export interface UserSpend {
@@ -23,6 +26,10 @@ export interface User {
   matchesCount: number
   disabled: boolean
   disabledAt: string | null
+  /** "Persona real" (Didit). Solo lectura: lo asigna el servidor, el BO no lo cambia. Ausente en API vieja. */
+  realPersonVerifiedAt?: string | null
+  /** Última conexión. Ausente en API vieja. */
+  lastOnlineAt?: string | null
   createdAt: string
 }
 
@@ -101,6 +108,14 @@ export interface UsersFilters {
   search?: string
   premium?: boolean
   status?: UserStatusFilter
+  realPerson?: RealPersonFilter
+  province?: string
+  gender?: UserGender
+  ageMin?: number
+  ageMax?: number
+  createdFrom?: string
+  createdTo?: string
+  lastOnline?: UserLastOnlineFilter
   page?: number
   limit?: number
   sortBy?: UserSortBy

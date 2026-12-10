@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { z } from 'zod'
+import { Input } from '@/components/ui/input'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import {
   Plus,
   Pencil,
@@ -54,6 +56,7 @@ const debateSearchSchema = z.object({
     .enum(['all', 'published', 'scheduled', 'inactive'])
     .default('all')
     .catch('all'),
+  search: z.string().max(100).default('').catch(''),
 })
 
 export const Route = createFileRoute('/dashboard/debate/')({
@@ -73,6 +76,7 @@ function DebatePage() {
     page,
     limit: ITEMS_PER_PAGE,
     status: statusFilter,
+    search: search.search || undefined,
   })
 
   const toggleMutation = useTogglePost()
@@ -85,6 +89,10 @@ function DebatePage() {
   const setPage = (next: number) => {
     navigate({ search: (prev) => ({ ...prev, page: next }) })
   }
+
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
 
   const handleStatusChange = (value: PostStatus) => {
     navigate({ search: (prev) => ({ ...prev, status: value, page: 1 }), replace: true })
@@ -107,7 +115,7 @@ function DebatePage() {
         <div>
           <h1 className="text-2xl font-bold">Debate</h1>
           <p className="text-muted-foreground">
-            Gestiona los posts de debate de la aplicación
+            Gestioná los posts de debate de la aplicación
           </p>
         </div>
         <div className="flex gap-2">
@@ -125,6 +133,13 @@ function DebatePage() {
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-4">
+        <Input
+          placeholder="Buscar en el texto del post"
+          aria-label="Buscar en el texto del post"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="w-full sm:w-[260px]"
+        />
         <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as PostStatus)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Estado" />

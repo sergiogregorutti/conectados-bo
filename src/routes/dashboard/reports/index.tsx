@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { ChevronLeft, ChevronRight, RefreshCw, ShieldOff } from 'lucide-react'
 import { useReportedUsers } from '@/hooks/useReports'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,12 @@ const reportsSearchSchema = z.object({
   page: z.coerce.number().int().min(1).default(1).catch(1),
   search: z.string().default('').catch(''),
   status: z.enum(['pending', 'all']).default('pending').catch('pending'),
+  reason: z
+    .enum(['all', 'INAPPROPRIATE_CONTENT', 'HARASSMENT', 'FAKE_PROFILE', 'SPAM', 'UNDERAGE', 'OTHER'])
+    .default('all')
+    .catch('all'),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default('').catch(''),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default('').catch(''),
 })
 
 export const Route = createFileRoute('/dashboard/reports/')({
@@ -54,6 +61,9 @@ function ReportsPage() {
     limit: ITEMS_PER_PAGE,
     search: search.search || undefined,
     status: statusFilter,
+    reason: search.reason === 'all' ? undefined : search.reason,
+    from: search.from || undefined,
+    to: search.to || undefined,
   })
 
   const items = data?.users ?? []
@@ -63,8 +73,12 @@ function ReportsPage() {
     navigate({ search: (prev) => ({ ...prev, page: next }) })
   }
 
-  const handleSearchChange = (value: string) => {
-    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true })
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
+
+  const onFilterChange = (patch: Partial<z.infer<typeof reportsSearchSchema>>) => {
+    navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   }
 
   const handleStatusChange = (value: ReportsFilterStatus) => {
@@ -87,10 +101,11 @@ function ReportsPage() {
 
       <div className="flex flex-wrap gap-4">
         <Input
-          placeholder="Buscar por nombre o ID..."
-          value={search.search}
-          onChange={(e) => handleSearchChange(e.target.value)}
-          className="max-w-xs"
+          placeholder="Nombre, email completo o ID"
+          aria-label="Buscar por nombre, email completo o ID"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="w-full sm:w-[260px]"
         />
         <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as ReportsFilterStatus)}>
           <SelectTrigger className="w-[180px]">
@@ -101,6 +116,43 @@ function ReportsPage() {
             <SelectItem value="all">Todos (incluye resueltos)</SelectItem>
           </SelectContent>
         </Select>
+        <Select
+          value={search.reason}
+          onValueChange={(v) => onFilterChange({ reason: v as typeof search.reason })}
+        >
+          <SelectTrigger className="w-[200px]">
+            <SelectValue placeholder="Motivo" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos los motivos</SelectItem>
+            {Object.entries(REASON_LABELS).map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            aria-label="Fecha del reporte desde"
+            title="Fecha del reporte desde"
+            className="w-[150px]"
+            value={search.from}
+            max={search.to || undefined}
+            onChange={(e) => onFilterChange({ from: e.target.value })}
+          />
+          <span className="text-sm text-muted-foreground">a</span>
+          <Input
+            type="date"
+            aria-label="Fecha del reporte hasta"
+            title="Fecha del reporte hasta"
+            className="w-[150px]"
+            value={search.to}
+            min={search.from || undefined}
+            onChange={(e) => onFilterChange({ to: e.target.value })}
+          />
+        </div>
       </div>
 
       <div className="rounded-md border">

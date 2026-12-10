@@ -1,61 +1,48 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { z } from 'zod'
-import { DashboardFilters } from '@/components/dashboard/DashboardFilters'
-import { SummarySection } from '@/components/dashboard/SummarySection'
-import { GrowthSection } from '@/components/dashboard/GrowthSection'
-import { DemographicsSection } from '@/components/dashboard/DemographicsSection'
-import { EngagementSection } from '@/components/dashboard/EngagementSection'
-import { RevenueSection } from '@/components/dashboard/RevenueSection'
-import type { DashboardFilters as Filters } from '@/types/dashboard'
-
-// Filtros compartidos en la URL (mismo patrón que /dashboard/reports): así se
-// puede compartir un link con un rango/provincia ya aplicados y "atrás" no
-// los pierde. Sin default: si no están en la URL, cada endpoint aplica el
-// suyo (últimos 30 días) y los componentes de filtro muestran ese default
-// sólo visualmente.
-const dashboardSearchSchema = z.object({
-  from: z.string().optional().catch(undefined),
-  to: z.string().optional().catch(undefined),
-  province: z.string().optional().catch(undefined),
-  compare: z.coerce.boolean().default(false).catch(false),
-})
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { Bell, Flag, Megaphone, MessagesSquare, Receipt, Users } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 
 export const Route = createFileRoute('/dashboard/')({
-  validateSearch: dashboardSearchSchema,
   component: DashboardIndex,
 })
 
+// Accesos a cada sección. Las estadísticas que había acá dependían de
+// /admin/dashboard/*, que se sacó de la API el 20/11 (revert del PR #20); los
+// componentes siguen en components/dashboard/ para cuando vuelvan.
+const sections: { title: string; description: string; url: string; icon: LucideIcon }[] = [
+  { title: 'Usuarios', description: 'Buscar cuentas, Premium y suspensiones', url: '/dashboard/users', icon: Users },
+  { title: 'Reportados', description: 'Denuncias pendientes de revisar', url: '/dashboard/reports', icon: Flag },
+  { title: 'Debate', description: 'Publicaciones y comentarios', url: '/dashboard/debate', icon: MessagesSquare },
+  { title: 'Anuncios', description: 'Campañas, impresiones y clics', url: '/dashboard/campaigns', icon: Megaphone },
+  { title: 'Notificaciones', description: 'Avisos push a la app y a la web', url: '/dashboard/notifications', icon: Bell },
+  { title: 'Compras de tienda', description: 'Registrar pagos que no activaron Premium', url: '/dashboard/store-purchases', icon: Receipt },
+]
+
 function DashboardIndex() {
-  const search = Route.useSearch()
-  const navigate = useNavigate({ from: Route.fullPath })
-
-  const filters: Filters = {
-    from: search.from,
-    to: search.to,
-    province: search.province,
-    compare: search.compare,
-  }
-
-  const setFilters = (next: Filters) => {
-    navigate({ search: { ...next, compare: next.compare ?? false }, replace: true })
-  }
-
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="mt-1 text-muted-foreground">
-          Resumen de la actividad de Conectados. Cada sección carga de forma independiente.
-        </p>
+        <h1 className="text-2xl font-bold">Resumen</h1>
+        <p className="mt-1 text-muted-foreground">Panel de administración de Conectados.</p>
       </div>
 
-      <DashboardFilters value={filters} onChange={setFilters} />
-
-      <SummarySection filters={filters} />
-      <GrowthSection filters={filters} />
-      <DemographicsSection filters={filters} />
-      <EngagementSection filters={filters} />
-      <RevenueSection filters={filters} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sections.map((section) => (
+          <Link
+            key={section.url}
+            to={section.url}
+            className="group flex items-start gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-accent/40"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <section.icon className="h-4 w-4" />
+            </span>
+            <span>
+              <span className="block font-semibold">{section.title}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{section.description}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

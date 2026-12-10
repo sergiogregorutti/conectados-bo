@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import {
   Plus,
   Pencil,
@@ -103,9 +104,9 @@ function AdsPage() {
 
   // Los filtros resetean a página 1 y usan replace (no empujan historial
   // propio): solo la paginación agrega una entrada nueva al historial.
-  const handleSearchChange = (value: string) => {
-    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true })
-  }
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
 
   const handleTypeFilterChange = (value: AdType | 'all') => {
     navigate({ search: (prev) => ({ ...prev, type: value, page: 1 }), replace: true })
@@ -141,9 +142,9 @@ function AdsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Ads</h1>
+          <h1 className="text-2xl font-bold">Anuncios</h1>
           <p className="text-muted-foreground">
-            Gestiona los anuncios de la aplicación
+            Gestioná los anuncios de la aplicación
           </p>
         </div>
         <div className="flex gap-2">
@@ -153,7 +154,7 @@ function AdsPage() {
           <Button asChild>
             <Link to="/dashboard/campaigns/new">
               <Plus className="mr-2 h-4 w-4" />
-              Crear Ad
+              Crear anuncio
             </Link>
           </Button>
         </div>
@@ -162,9 +163,10 @@ function AdsPage() {
       {/* Filtros */}
       <div className="flex flex-wrap gap-4">
         <Input
-          placeholder="Buscar por título..."
-          value={search.search}
-          onChange={(e) => handleSearchChange(e.target.value)}
+          placeholder="Buscar por título"
+          aria-label="Buscar por título"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           className="max-w-xs"
         />
         <Select value={typeFilter} onValueChange={(v) => handleTypeFilterChange(v as AdType | 'all')}>
@@ -174,7 +176,7 @@ function AdsPage() {
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
             <SelectItem value="banner">Banner</SelectItem>
-            <SelectItem value="interstitial">Interstitial</SelectItem>
+            <SelectItem value="interstitial">Pantalla completa</SelectItem>
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={(v) => handleStatusFilterChange(v as 'all' | 'active' | 'inactive')}>
@@ -198,7 +200,7 @@ function AdsPage() {
               <TableHead>Tipo</TableHead>
               <TableHead>Período</TableHead>
               <TableHead className="text-right">Impresiones</TableHead>
-              <TableHead className="text-right">Clicks</TableHead>
+              <TableHead className="text-right">Clics</TableHead>
               <TableHead className="text-right">CTR</TableHead>
               <TableHead className="text-center">Activo</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -214,7 +216,7 @@ function AdsPage() {
             ) : ads.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                  No hay ads para mostrar
+                  No hay anuncios para mostrar
                 </TableCell>
               </TableRow>
             ) : (
@@ -356,9 +358,9 @@ function AdsPage() {
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar este ad?</AlertDialogTitle>
+            <AlertDialogTitle>¿Eliminar este anuncio?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta acción no se puede deshacer. El ad será eliminado permanentemente.
+              Esta acción no se puede deshacer. El anuncio se elimina para siempre.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

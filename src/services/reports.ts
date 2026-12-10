@@ -13,6 +13,9 @@ export const reportsService = {
       params: {
         search: filters?.search || undefined,
         status: filters?.status,
+        reason: filters?.reason,
+        from: filters?.from || undefined,
+        to: filters?.to || undefined,
         page: filters?.page,
         limit: filters?.limit,
       },

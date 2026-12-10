@@ -37,6 +37,9 @@ export interface ReportedUserSummary {
 export interface ReportsUsersFilters {
   search?: string
   status?: ReportsFilterStatus
+  reason?: ReportReason
+  from?: string
+  to?: string
   page?: number
   limit?: number
 }

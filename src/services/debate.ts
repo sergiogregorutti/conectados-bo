@@ -17,6 +17,7 @@ export const debateService = {
         limit: filters?.limit,
         // 'all' no es un filtro real: se omite para traer todos
         status: filters?.status === 'all' ? undefined : filters?.status,
+        search: filters?.search || undefined,
       },
     })
     return response.data
@@ -87,6 +88,7 @@ export const debateService = {
         limit: filters?.limit,
         // 'all' no es un filtro real: se omite para traer todos
         status: filters?.status === 'all' ? undefined : filters?.status,
+        search: filters?.search || undefined,
         postId: filters?.postId,
       },
     })

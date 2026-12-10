@@ -37,6 +37,7 @@ export interface CommentsFilters {
   limit?: number
   status?: CommentStatusFilter
   postId?: string
+  search?: string
 }
 
 export interface CommentsListResponse {

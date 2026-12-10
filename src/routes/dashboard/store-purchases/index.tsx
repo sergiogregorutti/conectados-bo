@@ -179,7 +179,7 @@ function StorePurchasesPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="receipt">
-                  {provider === 'GOOGLE' ? 'Token de compra' : 'Transaction ID'}
+                  {provider === 'GOOGLE' ? 'Token de compra' : 'ID de transacción'}
                 </Label>
                 <Textarea
                   id="receipt"
@@ -258,7 +258,7 @@ function StorePurchasesPage() {
                       {result.receiptUserId}
                     </Link>
                     {result.receiptUserExists ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-500" />
+                      <CheckCircle2 className="h-4 w-4 text-green-700" />
                     ) : (
                       <span className="flex items-center gap-1 text-destructive">
                         <XCircle className="h-4 w-4" /> ese usuario no existe o está borrado
@@ -274,8 +274,8 @@ function StorePurchasesPage() {
             </dl>
 
             {result.registeredUserId ? (
-              <p className="flex items-start gap-2 rounded-md border border-green-500/30 bg-green-500/5 p-3 text-sm">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-500" />
+              <p className="flex items-start gap-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-700" />
                 <span>
                   Esta compra <strong>ya está registrada</strong>, a{' '}
                   <Link
@@ -337,7 +337,7 @@ function StorePurchasesPage() {
                   </p>
                 )}
                 {register.data && (
-                  <p className="flex items-center gap-2 text-sm text-green-600">
+                  <p className="flex items-center gap-2 text-sm text-green-700">
                     <CheckCircle2 className="h-4 w-4" />
                     Listo, el usuario ya quedó premium hasta{' '}
                     {register.data.premiumUntil ? formatDate(register.data.premiumUntil) : '—'}.
