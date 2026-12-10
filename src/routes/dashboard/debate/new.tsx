@@ -40,7 +40,7 @@ function NewPostPage() {
       <div>
         <h1 className="text-2xl font-bold">Crear post</h1>
         <p className="text-muted-foreground">
-          Completa el formulario para publicar un nuevo post de debate
+          Completá el formulario para publicar un nuevo post de debate
         </p>
       </div>
 

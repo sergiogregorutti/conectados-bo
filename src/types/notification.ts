@@ -103,6 +103,9 @@ export interface NotificationsFilters {
   limit?: number
   status?: NotificationsFilterStatus
   type?: NotificationsFilterType
+  search?: string
+  from?: string
+  to?: string
 }
 
 export interface NotificationsListResponse {

@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState, type MouseEvent } from 'react'
 import { z } from 'zod'
+import { Input } from '@/components/ui/input'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { ChevronLeft, ChevronRight, RefreshCw, Flag, Check, Trash2, X } from 'lucide-react'
 import { useApproveComment, useComments, useRemoveComment } from '@/hooks/useDebateComments'
 import { Button } from '@/components/ui/button'
@@ -33,7 +35,10 @@ import {
 import type { CommentStatusFilter, DebateComment, ReportReason } from '@/types/debateComment'
 
 const commentsSearchSchema = z.object({
-  postId: z.string().uuid().optional(),
+  postId: z.string().uuid().optional().catch(undefined),
+  page: z.coerce.number().int().min(1).default(1).catch(1),
+  status: z.enum(['all', 'flagged', 'reported']).default('all').catch('all'),
+  search: z.string().max(100).default('').catch(''),
 })
 
 export const Route = createFileRoute('/dashboard/debate/comments')({
@@ -53,9 +58,17 @@ const REPORT_REASON_LABELS: Record<ReportReason, string> = {
 }
 
 function CommentsPage() {
-  const { postId } = Route.useSearch()
-  const [page, setPage] = useState(1)
-  const [statusFilter, setStatusFilter] = useState<CommentStatusFilter>('all')
+  // Filtros y página en la URL: no se pierden al volver con "atrás".
+  const search = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  const { postId, page } = search
+  const statusFilter: CommentStatusFilter = search.status
+  const setPage = (next: number) => {
+    navigate({ search: (prev) => ({ ...prev, page: next }) })
+  }
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
   const [removeTarget, setRemoveTarget] = useState<DebateComment | null>(null)
 
   const { data, isLoading, refetch, isFetching } = useComments({
@@ -63,6 +76,7 @@ function CommentsPage() {
     limit: ITEMS_PER_PAGE,
     status: statusFilter,
     postId,
+    search: search.search || undefined,
   })
 
   const approveMutation = useApproveComment()
@@ -72,8 +86,7 @@ function CommentsPage() {
   const pagination = data?.pagination
 
   const handleStatusChange = (value: CommentStatusFilter) => {
-    setStatusFilter(value)
-    setPage(1)
+    navigate({ search: (prev) => ({ ...prev, status: value, page: 1 }), replace: true })
   }
 
   const onConfirmRemove = (event: MouseEvent) => {
@@ -98,6 +111,13 @@ function CommentsPage() {
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-4">
+        <Input
+          placeholder="Buscar por texto o autor"
+          aria-label="Buscar por texto del comentario o nombre del autor"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          className="w-full sm:w-[260px]"
+        />
         <Select
           value={statusFilter}
           onValueChange={(v) => handleStatusChange(v as CommentStatusFilter)}
@@ -107,7 +127,7 @@ function CommentsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="flagged">Flaggeados</SelectItem>
+            <SelectItem value="flagged">Marcados</SelectItem>
             <SelectItem value="reported">Con denuncias</SelectItem>
           </SelectContent>
         </Select>
@@ -117,7 +137,7 @@ function CommentsPage() {
             Filtrado por post
             <Link
               to="/dashboard/debate/comments"
-              search={{}}
+              search={{ status: search.status, search: search.search }}
               className="ml-1 hover:text-destructive"
               aria-label="Quitar filtro de post"
             >
@@ -284,7 +304,7 @@ function CommentsPage() {
 
 function CommentStatusBadge({ status }: { status: DebateComment['status'] }) {
   if (status === 'REMOVED') return <Badge variant="secondary">Eliminado</Badge>
-  if (status === 'FLAGGED') return <Badge variant="destructive">Flaggeado</Badge>
+  if (status === 'FLAGGED') return <Badge variant="destructive">Marcado</Badge>
   return <Badge>Visible</Badge>
 }
 

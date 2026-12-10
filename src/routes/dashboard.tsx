@@ -45,13 +45,16 @@ function DashboardLayout() {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-14 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
+          <SidebarTrigger className="-ml-1" aria-label="Abrir o cerrar el menú" />
           <Separator orientation="vertical" className="h-4" />
-          <span className="text-sm text-muted-foreground">Admin</span>
+          <img src="/logo-conectados.png" alt="Conectados" className="h-6 w-auto md:hidden" />
+          <span className="hidden text-sm text-muted-foreground md:inline">Panel de administración</span>
         </header>
-        <main className="flex-1 p-6">
-          <Outlet />
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto w-full max-w-[1200px]">
+            <Outlet />
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>

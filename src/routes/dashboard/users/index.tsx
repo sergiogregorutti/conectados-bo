@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import {
+  BadgeCheck,
   Ban,
   ChevronLeft,
   ChevronRight,
@@ -10,16 +11,20 @@ import {
   Crown,
   MoreHorizontal,
   RefreshCw,
+  SlidersHorizontal,
   ShieldCheck,
   ShieldOff,
 } from 'lucide-react'
 import { useUsers } from '@/hooks/useUsers'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
+import { PROVINCES } from '@/lib/provinces'
 import { getPremiumStatus } from '@/lib/premium'
 import { GrantPremiumDialog } from '@/components/users/GrantPremiumDialog'
 import { RevokePremiumDialog } from '@/components/users/RevokePremiumDialog'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -45,6 +50,8 @@ import {
 } from '@/components/ui/table'
 import type {
   User,
+  UserGender,
+  UserLastOnlineFilter,
   UserSortBy,
   UserSortOrder,
   UserStatusFilter,
@@ -53,17 +60,19 @@ import type {
 const ITEMS_PER_PAGE = 20
 type PremiumFilter = 'all' | 'premium' | 'free'
 
-// GET /admin/users?search= trata cualquier texto con "@" como búsqueda de
-// email EXACTA (resuelve por índice en auth.users); sin "@" busca por nombre
-// como siempre. No hay búsqueda parcial por email (un LIKE ahí recorrería
-// toda la tabla), así que mientras el "@" esté incompleto no conviene
-// disparar la request: va a devolver vacío en cada tecla.
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DAY_REGEX = /^\d{4}-\d{2}-\d{2}$/
+const ALL = 'all'
 
-function isIncompleteEmail(value: string) {
-  const trimmed = value.trim()
-  return trimmed.includes('@') && !EMAIL_REGEX.test(trimmed)
+const GENDER_LABELS: Record<UserGender, string> = {
+  MALE: 'Hombre',
+  FEMALE: 'Mujer',
+  NON_BINARY: 'No binario',
+  TRANS_MALE: 'Hombre trans',
+  TRANS_FEMALE: 'Mujer trans',
 }
+
+const dayParam = z.string().regex(DAY_REGEX).or(z.literal('')).default('').catch('')
+const ageParam = z.coerce.number().int().min(18).max(120).optional().catch(undefined)
 
 // Filtros y paginación viven en la URL (no en useState): si no, al navegar a
 // otra pantalla (ej. el detalle de un user) y volver con el botón "atrás" del
@@ -77,8 +86,19 @@ const usersSearchSchema = z.object({
   search: z.string().default('').catch(''),
   premium: z.enum(['all', 'premium', 'free']).default('all').catch('all'),
   status: z.enum(['active', 'disabled', 'all']).default('all').catch('all'),
+  realPerson: z.enum(['all', 'verified', 'unverified']).default('all').catch('all'),
+  province: z.string().max(60).default('').catch(''),
+  gender: z
+    .enum([ALL, 'MALE', 'FEMALE', 'NON_BINARY', 'TRANS_MALE', 'TRANS_FEMALE'])
+    .default(ALL)
+    .catch(ALL),
+  ageMin: ageParam,
+  ageMax: ageParam,
+  createdFrom: dayParam,
+  createdTo: dayParam,
+  lastOnline: z.enum([ALL, '24h', '7d', '30d', 'inactive30d']).default(ALL).catch(ALL),
   sortBy: z
-    .enum(['createdAt', 'premiumUntil', 'totalSpent'])
+    .enum(['createdAt', 'premiumUntil', 'lastOnlineAt'])
     .default('createdAt')
     .catch('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).default('desc').catch('desc'),
@@ -96,14 +116,28 @@ function UsersPage() {
   const premiumFilter: PremiumFilter = search.premium
   const statusFilter: UserStatusFilter = search.status
 
-  // Estado local del input, separado del "search" comprometido en la URL:
-  // mientras el texto sea un email incompleto no se actualiza la URL (no se
-  // dispara la búsqueda), pero el campo tiene que seguir mostrando lo que el
-  // admin está tipeando.
-  const [searchInput, setSearchInput] = useState(search.search)
-  useEffect(() => {
-    setSearchInput(search.search)
-  }, [search.search])
+  // El input escribe en la URL recién cuando el admin deja de tipear: así no
+  // sale un pedido por tecla. La API busca por nombre, parte del email o ID.
+  const [searchInput, setSearchInput] = useDebouncedSearch(search.search, (value) =>
+    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true }),
+  )
+
+  const advancedCount = [
+    search.province,
+    search.gender !== ALL,
+    search.ageMin !== undefined,
+    search.ageMax !== undefined,
+    search.createdFrom,
+    search.createdTo,
+    search.lastOnline !== ALL,
+  ].filter(Boolean).length
+  const [showAdvanced, setShowAdvanced] = useState(advancedCount > 0)
+  const hasAnyFilter =
+    advancedCount > 0 ||
+    !!search.search ||
+    search.premium !== 'all' ||
+    search.status !== 'all' ||
+    search.realPerson !== 'all'
 
   const { data, isLoading, refetch, isFetching } = useUsers({
     page,
@@ -112,6 +146,14 @@ function UsersPage() {
     premium:
       premiumFilter === 'all' ? undefined : premiumFilter === 'premium',
     status: statusFilter,
+    realPerson: search.realPerson === 'all' ? undefined : search.realPerson,
+    province: search.province || undefined,
+    gender: search.gender === ALL ? undefined : search.gender,
+    ageMin: search.ageMin,
+    ageMax: search.ageMax,
+    createdFrom: search.createdFrom || undefined,
+    createdTo: search.createdTo || undefined,
+    lastOnline: search.lastOnline === ALL ? undefined : search.lastOnline,
     sortBy,
     sortOrder,
   })
@@ -126,10 +168,20 @@ function UsersPage() {
   // Los filtros resetean a página 1 y no acumulan historial propio (replace):
   // solo la paginación empuja una entrada nueva, así "atrás" avanza filtro por
   // filtro en vez de letra por letra en el buscador.
-  const handleSearchChange = (value: string) => {
-    setSearchInput(value)
-    if (isIncompleteEmail(value)) return
-    navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }), replace: true })
+  const onFilterChange = (patch: Partial<z.infer<typeof usersSearchSchema>>) => {
+    navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
+  }
+
+  const onAgeChange = (key: 'ageMin' | 'ageMax', raw: string) => {
+    const value = Number(raw)
+    onFilterChange({ [key]: raw && value >= 18 && value <= 120 ? value : undefined })
+  }
+
+  const onClearFilters = () => {
+    navigate({
+      search: (prev) => ({ sortBy: prev.sortBy, sortOrder: prev.sortOrder }),
+      replace: true,
+    })
   }
 
   const handlePremiumChange = (value: PremiumFilter) => {
@@ -138,6 +190,10 @@ function UsersPage() {
 
   const handleStatusChange = (value: UserStatusFilter) => {
     navigate({ search: (prev) => ({ ...prev, status: value, page: 1 }), replace: true })
+  }
+
+  const handleRealPersonChange = (value: 'all' | 'verified' | 'unverified') => {
+    navigate({ search: (prev) => ({ ...prev, realPerson: value, page: 1 }), replace: true })
   }
 
   const handleSortByChange = (value: UserSortBy) => {
@@ -164,18 +220,13 @@ function UsersPage() {
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-4">
-        <div className="max-w-xs">
-          <Input
-            placeholder="Nombre o email completo"
-            value={searchInput}
-            onChange={(e) => handleSearchChange(e.target.value)}
-          />
-          {isIncompleteEmail(searchInput) && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Escribí el email completo para buscar
-            </p>
-          )}
-        </div>
+        <Input
+          className="w-full sm:w-[260px]"
+          placeholder="Nombre, email o ID"
+          aria-label="Buscar por nombre, email o ID"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+        />
         <Select value={premiumFilter} onValueChange={(v) => handlePremiumChange(v as PremiumFilter)}>
           <SelectTrigger className="w-[150px]">
             <SelectValue placeholder="Plan" />
@@ -183,7 +234,7 @@ function UsersPage() {
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
             <SelectItem value="premium">Premium</SelectItem>
-            <SelectItem value="free">Free</SelectItem>
+            <SelectItem value="free">Gratis</SelectItem>
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as UserStatusFilter)}>
@@ -196,6 +247,19 @@ function UsersPage() {
             <SelectItem value="disabled">Deshabilitados</SelectItem>
           </SelectContent>
         </Select>
+        <Select
+          value={search.realPerson}
+          onValueChange={(v) => handleRealPersonChange(v as 'all' | 'verified' | 'unverified')}
+        >
+          <SelectTrigger className="w-[170px]">
+            <SelectValue placeholder="Persona real" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Persona real: todos</SelectItem>
+            <SelectItem value="verified">Persona real</SelectItem>
+            <SelectItem value="unverified">Sin verificar</SelectItem>
+          </SelectContent>
+        </Select>
         <Select value={sortBy} onValueChange={(v) => handleSortByChange(v as UserSortBy)}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Ordenar por" />
@@ -203,19 +267,139 @@ function UsersPage() {
           <SelectContent>
             <SelectItem value="createdAt">Fecha de registro</SelectItem>
             <SelectItem value="premiumUntil">Vencimiento premium</SelectItem>
-            <SelectItem value="totalSpent">Total gastado</SelectItem>
+            <SelectItem value="lastOnlineAt">Última conexión</SelectItem>
           </SelectContent>
         </Select>
         <Select value={sortOrder} onValueChange={(v) => handleSortOrderChange(v as UserSortOrder)}>
           <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Dirección" />
+            <SelectValue placeholder="Orden" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="desc">Descendente</SelectItem>
             <SelectItem value="asc">Ascendente</SelectItem>
           </SelectContent>
         </Select>
+        <Button variant="outline" onClick={() => setShowAdvanced((v) => !v)} aria-expanded={showAdvanced}>
+          <SlidersHorizontal className="h-4 w-4" />
+          Más filtros{advancedCount > 0 ? ` (${advancedCount})` : ''}
+        </Button>
+        {hasAnyFilter && (
+          <Button variant="ghost" onClick={onClearFilters}>
+            Limpiar filtros
+          </Button>
+        )}
       </div>
+
+      {showAdvanced && (
+        <div className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="f-province">Provincia</Label>
+            <Select
+              value={search.province || ALL}
+              onValueChange={(v) => onFilterChange({ province: v === ALL ? '' : v })}
+            >
+              <SelectTrigger id="f-province" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Todas</SelectItem>
+                {PROVINCES.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {p}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-gender">Identidad de género</Label>
+            <Select
+              value={search.gender}
+              onValueChange={(v) => onFilterChange({ gender: v as UserGender | typeof ALL })}
+            >
+              <SelectTrigger id="f-gender" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Todas</SelectItem>
+                {(Object.keys(GENDER_LABELS) as UserGender[]).map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {GENDER_LABELS[g]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-age-min">Edad</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="f-age-min"
+                type="number"
+                min={18}
+                max={120}
+                placeholder="Desde"
+                aria-label="Edad mínima"
+                defaultValue={search.ageMin ?? ''}
+                key={`min-${search.ageMin ?? ''}`}
+                onBlur={(e) => onAgeChange('ageMin', e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+              <Input
+                type="number"
+                min={18}
+                max={120}
+                placeholder="Hasta"
+                aria-label="Edad máxima"
+                defaultValue={search.ageMax ?? ''}
+                key={`max-${search.ageMax ?? ''}`}
+                onBlur={(e) => onAgeChange('ageMax', e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-last-online">Última conexión</Label>
+            <Select
+              value={search.lastOnline}
+              onValueChange={(v) =>
+                onFilterChange({ lastOnline: v as UserLastOnlineFilter | typeof ALL })
+              }
+            >
+              <SelectTrigger id="f-last-online" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Cualquiera</SelectItem>
+                <SelectItem value="24h">Últimas 24 horas</SelectItem>
+                <SelectItem value="7d">Últimos 7 días</SelectItem>
+                <SelectItem value="30d">Últimos 30 días</SelectItem>
+                <SelectItem value="inactive30d">Sin entrar hace más de 30 días</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-created-from">Se registró desde</Label>
+            <Input
+              id="f-created-from"
+              type="date"
+              value={search.createdFrom}
+              max={search.createdTo || undefined}
+              onChange={(e) => onFilterChange({ createdFrom: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="f-created-to">Se registró hasta</Label>
+            <Input
+              id="f-created-to"
+              type="date"
+              value={search.createdTo}
+              min={search.createdFrom || undefined}
+              onChange={(e) => onFilterChange({ createdTo: e.target.value })}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Tabla */}
       <div className="rounded-md border">
@@ -229,6 +413,7 @@ function UsersPage() {
               <TableHead className="text-right">Swipes</TableHead>
               <TableHead className="text-right">Matches</TableHead>
               <TableHead>Estado</TableHead>
+              <TableHead>Última conexión</TableHead>
               <TableHead>Registro</TableHead>
               <TableHead className="w-[60px] text-right">Acciones</TableHead>
             </TableRow>
@@ -236,13 +421,13 @@ function UsersPage() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8">
+                <TableCell colSpan={10} className="text-center py-8">
                   Cargando...
                 </TableCell>
               </TableRow>
             ) : users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
                   No hay usuarios para mostrar
                 </TableCell>
               </TableRow>
@@ -329,7 +514,15 @@ function UserRow({ user }: { user: User }) {
           </Link>
           <div className="min-w-0">
             <Link to="/dashboard/users/$userId" params={{ userId: user.id }}>
-              <p className="font-medium truncate hover:underline">{user.name ?? 'Sin nombre'}</p>
+              <p className="font-medium truncate hover:underline">
+                {user.name ?? 'Sin nombre'}
+                {user.realPersonVerifiedAt && (
+                  <BadgeCheck
+                    className="ml-1 inline h-4 w-4 text-sky-500 align-text-bottom"
+                    aria-label="Persona real"
+                  />
+                )}
+              </p>
             </Link>
             <div className="flex items-center gap-1">
               <p className="font-mono text-xs text-muted-foreground truncate">{user.id}</p>
@@ -352,7 +545,7 @@ function UserRow({ user }: { user: User }) {
       <TableCell>
         {premiumStatus === 'active' && (
           <div className="flex flex-col gap-1">
-            <Badge>Premium</Badge>
+            <Badge className="border-transparent bg-premium text-premium-foreground">Premium</Badge>
             {user.currentPlan && (
               <span className="text-xs text-muted-foreground">
                 {user.currentPlan}
@@ -366,7 +559,7 @@ function UserRow({ user }: { user: User }) {
             Fue premium
           </Badge>
         )}
-        {premiumStatus === 'free' && <Badge variant="secondary">Free</Badge>}
+        {premiumStatus === 'free' && <Badge variant="secondary">Gratis</Badge>}
       </TableCell>
       <TableCell>
         <span className="text-sm">{formatDate(user.premiumUntil)}</span>
@@ -399,6 +592,9 @@ function UserRow({ user }: { user: User }) {
         ) : (
           <Badge variant="outline">Activo</Badge>
         )}
+      </TableCell>
+      <TableCell className="text-sm text-muted-foreground">
+        {user.lastOnlineAt ? formatDate(user.lastOnlineAt) : '—'}
       </TableCell>
       <TableCell className="text-sm text-muted-foreground">
         {formatDate(user.createdAt)}

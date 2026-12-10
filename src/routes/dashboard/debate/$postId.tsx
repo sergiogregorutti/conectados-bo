@@ -51,7 +51,7 @@ function EditPostPage() {
       <div>
         <h1 className="text-2xl font-bold">Editar post</h1>
         <p className="text-muted-foreground">
-          Modifica los datos y las imágenes del post de debate
+          Modificá los datos y las imágenes del post de debate
         </p>
       </div>
 

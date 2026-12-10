@@ -21,6 +21,9 @@ export const notificationsService = {
         limit: filters?.limit,
         status: filters?.status === 'all' ? undefined : filters?.status,
         type: filters?.type === 'all' ? undefined : filters?.type,
+        search: filters?.search || undefined,
+        from: filters?.from || undefined,
+        to: filters?.to || undefined,
       },
     })
     return response.data

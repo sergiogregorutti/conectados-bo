@@ -23,9 +23,9 @@ function NewAdPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Crear Ad</h1>
+        <h1 className="text-2xl font-bold">Crear anuncio</h1>
         <p className="text-muted-foreground">
-          Completa el formulario para crear un nuevo anuncio
+          Completá el formulario para crear un nuevo anuncio
         </p>
       </div>
 

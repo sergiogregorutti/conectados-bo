@@ -71,7 +71,7 @@ export function AudienceFilters({ value, onChange }: Props) {
           <SelectContent>
             <SelectItem value="any">Todos</SelectItem>
             <SelectItem value="PREMIUM">Solo premium</SelectItem>
-            <SelectItem value="FREE">Solo free</SelectItem>
+            <SelectItem value="FREE">Solo gratis</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -163,7 +163,7 @@ export function AudienceFilters({ value, onChange }: Props) {
       </div>
 
       <div className="space-y-2">
-        <Label>Onboarding</Label>
+        <Label>Registro</Label>
         <Select
           value={value.onboarding ?? 'any'}
           onValueChange={(v) =>
@@ -180,15 +180,15 @@ export function AudienceFilters({ value, onChange }: Props) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="any">Todos</SelectItem>
-            <SelectItem value="COMPLETED">Completaron onboarding</SelectItem>
-            <SelectItem value="INCOMPLETE">No completaron onboarding</SelectItem>
+            <SelectItem value="COMPLETED">Completaron el registro</SelectItem>
+            <SelectItem value="INCOMPLETE">No completaron el registro</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {value.onboarding === 'INCOMPLETE' && (
         <div className="space-y-2">
-          <Label>Paso de onboarding (opcional)</Label>
+          <Label>Paso del registro (opcional)</Label>
           <div className="flex flex-wrap gap-4">
             {ONBOARDING_STEP_OPTIONS.map((opt) => (
               <label key={opt.value} className="flex items-center gap-2 text-sm">

@@ -144,13 +144,13 @@ function UserHeader({ user }: { user: UserDetail }) {
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-bold">{user.name ?? 'Sin nombre'}</h1>
-            {premiumStatus === 'active' && <Badge>Premium</Badge>}
+            {premiumStatus === 'active' && <Badge className="border-transparent bg-premium text-premium-foreground">Premium</Badge>}
             {premiumStatus === 'expired' && (
               <Badge variant="outline" className="text-muted-foreground">
                 Fue premium
               </Badge>
             )}
-            {premiumStatus === 'free' && <Badge variant="secondary">Free</Badge>}
+            {premiumStatus === 'free' && <Badge variant="secondary">Gratis</Badge>}
             {user.disabled ? (
               <Badge variant="destructive" className="gap-1">
                 <ShieldOff className="h-3 w-3" />
@@ -169,12 +169,16 @@ function UserHeader({ user }: { user: UserDetail }) {
         <Separator orientation="vertical" className="hidden h-20 md:block" />
         <div className="grid gap-2 text-sm">
           <InfoLine label="Plan" value={planLabel} />
-          <InfoLine label="Provider" value={user.currentProvider ?? '—'} />
+          <InfoLine label="Tienda" value={user.currentProvider ?? '—'} />
           <InfoLine label="Vencimiento premium" value={formatDate(user.premiumUntil)} />
           <InfoLine label="Registrado" value={formatDate(user.createdAt)} />
           {user.disabledAt && (
             <InfoLine label="Deshabilitado el" value={formatDate(user.disabledAt)} />
           )}
+          <InfoLine
+            label="Persona real"
+            value={user.realPersonVerifiedAt ? formatDate(user.realPersonVerifiedAt) : 'Sin verificar'}
+          />
         </div>
         <div className="flex w-full flex-wrap gap-2 md:w-auto md:ml-auto">
           <Button variant="outline" onClick={() => setPhotosOpen(true)}>
@@ -283,11 +287,11 @@ function SubscriptionCard({ subscription }: { subscription: Subscription }) {
         <Badge variant={getStatusVariant(subscription.status)}>{subscription.status}</Badge>
         <span className="font-medium">{subscription.plan}</span>
         <span className="text-sm text-muted-foreground">· {subscription.provider}</span>
-        {subscription.isInTrial && <Badge variant="outline">Trial</Badge>}
+        {subscription.isInTrial && <Badge variant="outline">Prueba gratis</Badge>}
         {subscription.autoRenewEnabled ? (
           <Badge variant="outline" className="gap-1">
             <CheckCircle2 className="h-3 w-3" />
-            Auto-renueva
+            Se renueva sola
           </Badge>
         ) : (
           <Badge variant="outline" className="gap-1 text-muted-foreground">
@@ -419,7 +423,7 @@ function ModerationSection({ log }: { log: ModerationLogEntry[] }) {
                   ) : entry.action === 'GRANT_PREMIUM' ? (
                     <Crown className="h-4 w-4 text-primary" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    <CheckCircle2 className="h-4 w-4 text-green-700" />
                   )}
                 </div>
                 <div className="flex-1 space-y-1">
