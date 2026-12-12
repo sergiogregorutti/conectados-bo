@@ -19,6 +19,8 @@ import { useUsers } from '@/hooks/useUsers'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { PROVINCES } from '@/lib/provinces'
 import { getPremiumStatus } from '@/lib/premium'
+import { PLATFORM_LABELS } from '@/lib/platform'
+import { FilterField } from '@/components/FilterField'
 import { GrantPremiumDialog } from '@/components/users/GrantPremiumDialog'
 import { RevokePremiumDialog } from '@/components/users/RevokePremiumDialog'
 import { Button } from '@/components/ui/button'
@@ -51,6 +53,7 @@ import {
 import type {
   User,
   UserGender,
+  UserPlatform,
   UserLastOnlineFilter,
   UserSortBy,
   UserSortOrder,
@@ -97,6 +100,7 @@ const usersSearchSchema = z.object({
   createdFrom: dayParam,
   createdTo: dayParam,
   lastOnline: z.enum([ALL, '24h', '7d', '30d', 'inactive30d']).default(ALL).catch(ALL),
+  platform: z.enum([ALL, 'android', 'ios', 'web']).default(ALL).catch(ALL),
   sortBy: z
     .enum(['createdAt', 'premiumUntil', 'lastOnlineAt'])
     .default('createdAt')
@@ -137,7 +141,8 @@ function UsersPage() {
     !!search.search ||
     search.premium !== 'all' ||
     search.status !== 'all' ||
-    search.realPerson !== 'all'
+    search.realPerson !== 'all' ||
+    search.platform !== ALL
 
   const { data, isLoading, refetch, isFetching } = useUsers({
     page,
@@ -154,6 +159,7 @@ function UsersPage() {
     createdFrom: search.createdFrom || undefined,
     createdTo: search.createdTo || undefined,
     lastOnline: search.lastOnline === ALL ? undefined : search.lastOnline,
+    platform: search.platform === ALL ? undefined : search.platform,
     sortBy,
     sortOrder,
   })
@@ -219,66 +225,93 @@ function UsersPage() {
       </div>
 
       {/* Filtros */}
-      <div className="filter-bar flex flex-wrap gap-4">
-        <Input
-          className="w-full sm:w-[260px]"
-          placeholder="Nombre, email o ID"
-          aria-label="Buscar por nombre, email o ID"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-        <Select value={premiumFilter} onValueChange={(v) => handlePremiumChange(v as PremiumFilter)}>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="Plan" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="premium">Premium</SelectItem>
-            <SelectItem value="free">Gratis</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as UserStatusFilter)}>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="active">Activos</SelectItem>
-            <SelectItem value="disabled">Deshabilitados</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={search.realPerson}
-          onValueChange={(v) => handleRealPersonChange(v as 'all' | 'verified' | 'unverified')}
-        >
-          <SelectTrigger className="w-[170px]">
-            <SelectValue placeholder="Persona real" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Persona real: todos</SelectItem>
-            <SelectItem value="verified">Persona real</SelectItem>
-            <SelectItem value="unverified">Sin verificar</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sortBy} onValueChange={(v) => handleSortByChange(v as UserSortBy)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Ordenar por" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="createdAt">Fecha de registro</SelectItem>
-            <SelectItem value="premiumUntil">Vencimiento premium</SelectItem>
-            <SelectItem value="lastOnlineAt">Última conexión</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={sortOrder} onValueChange={(v) => handleSortOrderChange(v as UserSortOrder)}>
-          <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Orden" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="desc">Descendente</SelectItem>
-            <SelectItem value="asc">Ascendente</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
+          <Input
+            id="f-search"
+            placeholder="Nombre, email o ID"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Plan" htmlFor="f-plan">
+          <Select value={premiumFilter} onValueChange={(v) => handlePremiumChange(v as PremiumFilter)}>
+            <SelectTrigger id="f-plan" className="w-[175px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los planes</SelectItem>
+              <SelectItem value="premium">Premium</SelectItem>
+              <SelectItem value="free">Gratis</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Estado de la cuenta" htmlFor="f-status">
+          <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as UserStatusFilter)}>
+            <SelectTrigger id="f-status" className="w-[160px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas</SelectItem>
+              <SelectItem value="active">Activas</SelectItem>
+              <SelectItem value="disabled">Deshabilitadas</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Persona real" htmlFor="f-real-person">
+          <Select
+            value={search.realPerson}
+            onValueChange={(v) => handleRealPersonChange(v as 'all' | 'verified' | 'unverified')}
+          >
+            <SelectTrigger id="f-real-person" className="w-[160px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas</SelectItem>
+              <SelectItem value="verified">Verificadas</SelectItem>
+              <SelectItem value="unverified">Sin verificar</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Se registró desde" htmlFor="f-platform">
+          <Select
+            value={search.platform}
+            onValueChange={(v) => onFilterChange({ platform: v as UserPlatform | typeof ALL })}
+          >
+            <SelectTrigger id="f-platform" className="w-[150px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Todas</SelectItem>
+              <SelectItem value="android">Android</SelectItem>
+              <SelectItem value="ios">iPhone</SelectItem>
+              <SelectItem value="web">Web</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Ordenar por" htmlFor="f-sort">
+          <Select value={sortBy} onValueChange={(v) => handleSortByChange(v as UserSortBy)}>
+            <SelectTrigger id="f-sort" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="createdAt">Fecha de registro</SelectItem>
+              <SelectItem value="premiumUntil">Vencimiento premium</SelectItem>
+              <SelectItem value="lastOnlineAt">Última conexión</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Orden" htmlFor="f-order">
+          <Select value={sortOrder} onValueChange={(v) => handleSortOrderChange(v as UserSortOrder)}>
+            <SelectTrigger id="f-order" className="w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="desc">Más reciente primero</SelectItem>
+              <SelectItem value="asc">Más antiguo primero</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
         <Button variant="outline" onClick={() => setShowAdvanced((v) => !v)} aria-expanded={showAdvanced}>
           <SlidersHorizontal className="h-4 w-4" />
           Más filtros{advancedCount > 0 ? ` (${advancedCount})` : ''}
@@ -407,6 +440,7 @@ function UsersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Usuario</TableHead>
+              <TableHead>Plataforma</TableHead>
               <TableHead>Plan</TableHead>
               <TableHead>Vencimiento</TableHead>
               <TableHead className="text-right">Total gastado</TableHead>
@@ -421,13 +455,13 @@ function UsersPage() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={10} className="text-center py-8">
+                <TableCell colSpan={11} className="text-center py-8">
                   Cargando...
                 </TableCell>
               </TableRow>
             ) : users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                   No hay usuarios para mostrar
                 </TableCell>
               </TableRow>
@@ -541,6 +575,9 @@ function UserRow({ user }: { user: User }) {
             )}
           </div>
         </div>
+      </TableCell>
+      <TableCell className="text-sm">
+        {user.platform ? PLATFORM_LABELS[user.platform] : <span className="text-muted-foreground">—</span>}
       </TableCell>
       <TableCell>
         {premiumStatus === 'active' && (

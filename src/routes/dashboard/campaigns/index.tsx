@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
+import { FilterField } from '@/components/FilterField'
 import {
   Select,
   SelectContent,
@@ -161,34 +162,39 @@ function AdsPage() {
       </div>
 
       {/* Filtros */}
-      <div className="filter-bar flex flex-wrap gap-4">
-        <Input
-          placeholder="Buscar por título"
-          aria-label="Buscar por título"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="max-w-xs"
-        />
-        <Select value={typeFilter} onValueChange={(v) => handleTypeFilterChange(v as AdType | 'all')}>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="Tipo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="banner">Banner</SelectItem>
-            <SelectItem value="interstitial">Pantalla completa</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={statusFilter} onValueChange={(v) => handleStatusFilterChange(v as 'all' | 'active' | 'inactive')}>
-          <SelectTrigger className="w-[150px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="active">Activos</SelectItem>
-            <SelectItem value="inactive">Inactivos</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
+          <Input
+              id="f-search"
+            placeholder="Buscar por título"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Tipo" htmlFor="f-type">
+          <Select value={typeFilter} onValueChange={(v) => handleTypeFilterChange(v as AdType | 'all')}>
+            <SelectTrigger id="f-type" className="w-[170px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los tipos</SelectItem>
+              <SelectItem value="banner">Banner</SelectItem>
+              <SelectItem value="interstitial">Pantalla completa</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Estado" htmlFor="f-status">
+          <Select value={statusFilter} onValueChange={(v) => handleStatusFilterChange(v as 'all' | 'active' | 'inactive')}>
+            <SelectTrigger id="f-status" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los estados</SelectItem>
+              <SelectItem value="active">Activos</SelectItem>
+              <SelectItem value="inactive">Inactivos</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
       </div>
 
       {/* Tabla */}

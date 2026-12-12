@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { z } from 'zod'
 import { Input } from '@/components/ui/input'
+import { FilterField } from '@/components/FilterField'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import {
   Plus,
@@ -132,25 +133,28 @@ function DebatePage() {
       </div>
 
       {/* Filtros */}
-      <div className="filter-bar flex flex-wrap gap-4">
-        <Input
-          placeholder="Buscar en el texto del post"
-          aria-label="Buscar en el texto del post"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full sm:w-[260px]"
-        />
-        <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as PostStatus)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="published">Publicados</SelectItem>
-            <SelectItem value="scheduled">Programados</SelectItem>
-            <SelectItem value="inactive">Inactivos</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
+          <Input
+              id="f-search"
+            placeholder="Buscar en el texto del post"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Estado" htmlFor="f-status">
+          <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as PostStatus)}>
+            <SelectTrigger id="f-status" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los posts</SelectItem>
+              <SelectItem value="published">Publicados</SelectItem>
+              <SelectItem value="scheduled">Programados</SelectItem>
+              <SelectItem value="inactive">Inactivos</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
       </div>
 
       {/* Tabla */}

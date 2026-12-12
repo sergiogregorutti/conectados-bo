@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Input } from '@/components/ui/input'
+import { FilterField } from '@/components/FilterField'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { ChevronLeft, ChevronRight, HelpCircle, Plus, RefreshCw, X } from 'lucide-react'
 import { useCancelNotification, useNotifications } from '@/hooks/useNotifications'
@@ -142,59 +143,66 @@ function NotificationsPage() {
         </div>
       </div>
 
-      <div className="filter-bar flex flex-wrap gap-4">
-        <Input
-          placeholder="Buscar por título o texto"
-          aria-label="Buscar por título o texto"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full sm:w-[260px]"
-        />
-        <div className="flex items-center gap-2">
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
           <Input
-            type="date"
-            aria-label="Fecha de creación desde"
-            title="Fecha de creación desde"
-            className="w-[150px]"
-            value={search.from}
-            max={search.to || undefined}
-            onChange={(e) => onFilterChange({ from: e.target.value })}
+              id="f-search"
+            placeholder="Buscar por título o texto"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
           />
-          <span className="text-sm text-muted-foreground">a</span>
-          <Input
-            type="date"
-            aria-label="Fecha de creación hasta"
-            title="Fecha de creación hasta"
-            className="w-[150px]"
-            value={search.to}
-            min={search.from || undefined}
-            onChange={(e) => onFilterChange({ to: e.target.value })}
-          />
-        </div>
-        <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as NotificationsFilterStatus)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los estados</SelectItem>
-            <SelectItem value="SCHEDULED">Programado</SelectItem>
-            <SelectItem value="SENDING">Enviando</SelectItem>
-            <SelectItem value="SENT">Enviado</SelectItem>
-            <SelectItem value="CANCELED">Cancelado</SelectItem>
-            <SelectItem value="FAILED">Falló</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={typeFilter} onValueChange={(v) => handleTypeChange(v as NotificationsFilterType)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Tipo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los tipos</SelectItem>
-            <SelectItem value="ANNOUNCEMENT">Novedad</SelectItem>
-            <SelectItem value="REMINDER">Recordatorio</SelectItem>
-            <SelectItem value="DEBATE_POST">Post de debate</SelectItem>
-          </SelectContent>
-        </Select>
+        </FilterField>
+        <FilterField label="Fecha de creación">
+          <div className="flex items-center gap-2">
+            <Input
+              type="date"
+              aria-label="Fecha de creación desde"
+              title="Fecha de creación desde"
+              className="w-[150px]"
+              value={search.from}
+              max={search.to || undefined}
+              onChange={(e) => onFilterChange({ from: e.target.value })}
+            />
+            <span className="text-sm text-muted-foreground">a</span>
+            <Input
+              type="date"
+              aria-label="Fecha de creación hasta"
+              title="Fecha de creación hasta"
+              className="w-[150px]"
+              value={search.to}
+              min={search.from || undefined}
+              onChange={(e) => onFilterChange({ to: e.target.value })}
+            />
+          </div>
+        </FilterField>
+        <FilterField label="Estado" htmlFor="f-status">
+          <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as NotificationsFilterStatus)}>
+            <SelectTrigger id="f-status" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los estados</SelectItem>
+              <SelectItem value="SCHEDULED">Programado</SelectItem>
+              <SelectItem value="SENDING">Enviando</SelectItem>
+              <SelectItem value="SENT">Enviado</SelectItem>
+              <SelectItem value="CANCELED">Cancelado</SelectItem>
+              <SelectItem value="FAILED">Falló</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Tipo" htmlFor="f-type">
+          <Select value={typeFilter} onValueChange={(v) => handleTypeChange(v as NotificationsFilterType)}>
+            <SelectTrigger id="f-type" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los tipos</SelectItem>
+              <SelectItem value="ANNOUNCEMENT">Novedad</SelectItem>
+              <SelectItem value="REMINDER">Recordatorio</SelectItem>
+              <SelectItem value="DEBATE_POST">Post de debate</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
       </div>
 
       <div className="rounded-md border">

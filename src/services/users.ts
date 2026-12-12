@@ -31,6 +31,7 @@ export const usersService = {
     if (filters?.createdFrom) params.append('createdFrom', filters.createdFrom)
     if (filters?.createdTo) params.append('createdTo', filters.createdTo)
     if (filters?.lastOnline) params.append('lastOnline', filters.lastOnline)
+    if (filters?.platform) params.append('platform', filters.platform)
     if (filters?.page) params.append('page', String(filters.page))
     if (filters?.limit) params.append('limit', String(filters.limit))
     if (filters?.sortBy) params.append('sortBy', filters.sortBy)

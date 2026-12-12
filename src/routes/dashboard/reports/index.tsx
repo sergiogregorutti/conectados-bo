@@ -6,6 +6,7 @@ import { useReportedUsers } from '@/hooks/useReports'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { FilterField } from '@/components/FilterField'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   Select,
@@ -99,60 +100,67 @@ function ReportsPage() {
         </Button>
       </div>
 
-      <div className="filter-bar flex flex-wrap gap-4">
-        <Input
-          placeholder="Nombre, email completo o ID"
-          aria-label="Buscar por nombre, email completo o ID"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full sm:w-[260px]"
-        />
-        <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as ReportsFilterStatus)}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="pending">Con reportes pendientes</SelectItem>
-            <SelectItem value="all">Todos (incluye resueltos)</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select
-          value={search.reason}
-          onValueChange={(v) => onFilterChange({ reason: v as typeof search.reason })}
-        >
-          <SelectTrigger className="w-[200px]">
-            <SelectValue placeholder="Motivo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos los motivos</SelectItem>
-            {Object.entries(REASON_LABELS).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="flex items-center gap-2">
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
           <Input
-            type="date"
-            aria-label="Fecha del reporte desde"
-            title="Fecha del reporte desde"
-            className="w-[150px]"
-            value={search.from}
-            max={search.to || undefined}
-            onChange={(e) => onFilterChange({ from: e.target.value })}
+              id="f-search"
+            placeholder="Nombre, email completo o ID"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
           />
-          <span className="text-sm text-muted-foreground">a</span>
-          <Input
-            type="date"
-            aria-label="Fecha del reporte hasta"
-            title="Fecha del reporte hasta"
-            className="w-[150px]"
-            value={search.to}
-            min={search.from || undefined}
-            onChange={(e) => onFilterChange({ to: e.target.value })}
-          />
-        </div>
+        </FilterField>
+        <FilterField label="Estado" htmlFor="f-status">
+          <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as ReportsFilterStatus)}>
+            <SelectTrigger id="f-status" className="w-[220px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">Con reportes pendientes</SelectItem>
+              <SelectItem value="all">Todos (incluye resueltos)</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Motivo" htmlFor="f-reason">
+          <Select
+            value={search.reason}
+            onValueChange={(v) => onFilterChange({ reason: v as typeof search.reason })}
+          >
+            <SelectTrigger id="f-reason" className="w-[200px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los motivos</SelectItem>
+              {Object.entries(REASON_LABELS).map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterField>
+        <FilterField label="Fecha del reporte">
+          <div className="flex items-center gap-2">
+            <Input
+              type="date"
+              aria-label="Fecha del reporte desde"
+              title="Fecha del reporte desde"
+              className="w-[150px]"
+              value={search.from}
+              max={search.to || undefined}
+              onChange={(e) => onFilterChange({ from: e.target.value })}
+            />
+            <span className="text-sm text-muted-foreground">a</span>
+            <Input
+              type="date"
+              aria-label="Fecha del reporte hasta"
+              title="Fecha del reporte hasta"
+              className="w-[150px]"
+              value={search.to}
+              min={search.from || undefined}
+              onChange={(e) => onFilterChange({ to: e.target.value })}
+            />
+          </div>
+        </FilterField>
       </div>
 
       <div className="rounded-md border">
