@@ -8,6 +8,11 @@ export interface StatsDailyRow {
   signups: number
   matches: number
   messages: number
+  /** Descubrir. null = día guardado antes de contarlos. */
+  swipes: number | null
+  likes: number | null
+  /** Personas distintas que usaron Descubrir ese día. */
+  swipers: number | null
 }
 
 export interface StatsSnapshot {
@@ -27,6 +32,8 @@ export interface StatsSnapshot {
   provinces: { province: string; count: number }[]
   provincesAbroad: number
   premiumByProvider: Record<string, number>
+  /** Mensajes por día de la semana (0 = lunes) y hora de Argentina, últimos 28 días completos. Ausente en fotos viejas. */
+  activity?: { from: string; to: string; messagesByHour: number[][] }
 }
 
 export interface StatsResponse {
