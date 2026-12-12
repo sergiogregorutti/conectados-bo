@@ -158,6 +158,7 @@ function StatsPage() {
         <>
           {data.snapshot && <CommunityCards snapshot={data.snapshot} />}
           <PeriodSection daily={data.daily} today={data.today} />
+          {data.snapshot?.activity && <ActivitySection activity={data.snapshot.activity} />}
           {data.snapshot && <WhoSection snapshot={data.snapshot} />}
         </>
       )}
@@ -211,12 +212,27 @@ function CommunityCards({ snapshot }: { snapshot: StatsSnapshot }) {
   )
 }
 
+type DailyKey = 'signups' | 'matches' | 'messages' | 'likes' | 'swipers'
+
 function PeriodSection({ daily, today }: { daily: StatsDailyRow[]; today: string }) {
   const sum = (key: 'signups' | 'matches' | 'messages') => daily.reduce((acc, d) => acc + d[key], 0)
   const signups = sum('signups')
   const matches = sum('matches')
   const messages = sum('messages')
   const hasToday = daily.some((d) => d.day === today)
+
+  // Descubrir: solo días con swipes contados; el promedio de personas por día
+  // deja afuera hoy, que está incompleto.
+  const withSwipes = daily.filter((d) => d.swipes !== null)
+  const swipes = withSwipes.reduce((acc, d) => acc + (d.swipes ?? 0), 0)
+  const likes = withSwipes.reduce((acc, d) => acc + (d.likes ?? 0), 0)
+  const closedDays = withSwipes.filter((d) => d.day !== today)
+  const avgSwipers =
+    closedDays.length > 0
+      ? Math.round(closedDays.reduce((acc, d) => acc + (d.swipers ?? 0), 0) / closedDays.length)
+      : null
+  const matchesWithSwipes = withSwipes.reduce((acc, d) => acc + d.matches, 0)
+  const decimal = (v: number) => v.toLocaleString('es-AR', { maximumFractionDigits: 1 })
 
   return (
     <section className="space-y-3">
@@ -231,10 +247,32 @@ function PeriodSection({ daily, today }: { daily: StatsDailyRow[]; today: string
         <StatCard label="Mensajes" value={formatNumber(messages)} />
         <StatCard
           label="Mensajes por match"
-          value={matches > 0 ? (messages / matches).toLocaleString('es-AR', { maximumFractionDigits: 1 }) : '—'}
+          value={matches > 0 ? decimal(messages / matches) : '—'}
           tooltip="Promedio: mensajes del período dividido matches del período"
         />
       </div>
+      {withSwipes.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
+          <StatCard label="Swipes" value={formatNumber(swipes)} hint="Perfiles vistos en Descubrir" />
+          <StatCard label="Likes" value={formatNumber(likes)} tooltip="Incluye los superlikes" />
+          <StatCard
+            label="Likes sobre swipes"
+            value={formatPercent(pct(likes, swipes))}
+            tooltip="Qué porcentaje de los perfiles vistos recibió un like"
+          />
+          <StatCard
+            label="Personas en Descubrir"
+            value={avgSwipers !== null ? formatNumber(avgSwipers) : '—'}
+            hint="Promedio por día"
+            tooltip="Promedio de personas distintas que hicieron al menos un swipe cada día (sin contar hoy)"
+          />
+          <StatCard
+            label="Likes por match"
+            value={matchesWithSwipes > 0 ? decimal(likes / matchesWithSwipes) : '—'}
+            tooltip="Promedio: likes del período dividido matches del período"
+          />
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <DailyChart
           title="Cuentas creadas por día"
@@ -245,6 +283,17 @@ function PeriodSection({ daily, today }: { daily: StatsDailyRow[]; today: string
         />
         <DailyChart title="Matches por día" data={daily} dataKey="matches" today={today} />
         <DailyChart title="Mensajes por día" data={daily} dataKey="messages" today={today} />
+        {withSwipes.length > 0 && (
+          <>
+            <DailyChart title="Likes por día" data={daily} dataKey="likes" today={today} />
+            <DailyChart
+              title="Personas en Descubrir por día"
+              data={daily}
+              dataKey="swipers"
+              today={today}
+            />
+          </>
+        )}
       </div>
       {hasToday && (
         <p className="text-xs text-muted-foreground">
@@ -264,7 +313,7 @@ function DailyChart({
 }: {
   title: string
   data: StatsDailyRow[]
-  dataKey: 'signups' | 'matches' | 'messages'
+  dataKey: DailyKey
   today: string
   className?: string
 }) {
@@ -414,6 +463,70 @@ function WhoSection({ snapshot }: { snapshot: StatsSnapshot }) {
           </CardContent>
         </Card>
       </div>
+    </section>
+  )
+}
+
+const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+
+// Mapa de calor: 7 filas (lunes a domingo) x 24 horas, intensidad según mensajes.
+function ActivitySection({ activity }: { activity: NonNullable<StatsSnapshot['activity']> }) {
+  const grid = activity.messagesByHour
+  const max = Math.max(1, ...grid.flat())
+  const byHour = Array.from({ length: 24 }, (_, h) => grid.reduce((acc, row) => acc + row[h], 0))
+  const byDay = grid.map((row) => row.reduce((a, b) => a + b, 0))
+  const total = byDay.reduce((a, b) => a + b, 0)
+  const peakHour = byHour.indexOf(Math.max(...byHour))
+  const peakDay = byDay.indexOf(Math.max(...byDay))
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">A qué hora se usa la app</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {total > 0
+              ? `Pico entre las ${peakHour} y las ${(peakHour + 1) % 24} h; el día con más mensajes es el ${WEEKDAYS[peakDay].toLowerCase()}`
+              : 'Sin mensajes en el período'}
+          </CardTitle>
+          <CardDescription>
+            Mensajes enviados por día de la semana y hora (Argentina), del {shortDay(activity.from)} al{' '}
+            {shortDay(activity.to)}: cuatro semanas completas.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[520px] grid-cols-[2.5rem_repeat(24,minmax(0,1fr))] gap-[3px] text-[10px] text-muted-foreground">
+              {grid.map((row, d) => (
+                <div key={d} className="contents">
+                  <span className="flex items-center">{WEEKDAYS[d].slice(0, 3)}</span>
+                  {row.map((n, h) => (
+                    <div
+                      key={h}
+                      className="aspect-square rounded-[3px] bg-primary"
+                      style={{ opacity: n === 0 ? 0.06 : 0.12 + 0.88 * (n / max) }}
+                      title={`${WEEKDAYS[d]} ${h} h: ${formatNumber(n)} mensajes`}
+                    />
+                  ))}
+                </div>
+              ))}
+              <span />
+              {Array.from({ length: 24 }, (_, h) => (
+                <span key={h} className="text-center">
+                  {h % 3 === 0 ? h : ''}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            Menos
+            {[0.12, 0.34, 0.56, 0.78, 1].map((o) => (
+              <span key={o} className="h-3 w-3 rounded-[3px] bg-primary" style={{ opacity: o }} />
+            ))}
+            Más
+          </div>
+        </CardContent>
+      </Card>
     </section>
   )
 }
