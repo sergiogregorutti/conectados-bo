@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { LayoutDashboard, Megaphone, Users, MessagesSquare, Bell, Flag, Receipt, LogOut } from 'lucide-react'
+import { LayoutDashboard, Megaphone, Users, MessagesSquare, Bell, Flag, Receipt, LogOut, BarChart3 } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -18,7 +18,10 @@ import { useAuth } from '@/lib/auth'
 const navigation = [
   {
     label: 'General',
-    items: [{ title: 'Resumen', url: '/dashboard', icon: LayoutDashboard }],
+    items: [
+      { title: 'Resumen', url: '/dashboard', icon: LayoutDashboard },
+      { title: 'Estadísticas', url: '/dashboard/stats', icon: BarChart3 },
+    ],
   },
   {
     label: 'Comunidad',

@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Bell, Flag, Megaphone, MessagesSquare, Receipt, Users } from 'lucide-react'
+import { BarChart3, Bell, Flag, Megaphone, MessagesSquare, Receipt, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export const Route = createFileRoute('/dashboard/')({
   component: DashboardIndex,
 })
 
-// Accesos a cada sección. Las estadísticas que había acá dependían de
-// /admin/dashboard/*, que se sacó de la API el 20/11 (revert del PR #20); los
-// componentes siguen en components/dashboard/ para cuando vuelvan.
+// Accesos a cada sección. Las estadísticas viven en /dashboard/stats y leen
+// datos precalculados (ver conectados-api/src/modules/admin/stats/CLAUDE.md).
 const sections: { title: string; description: string; url: string; icon: LucideIcon }[] = [
+  { title: 'Estadísticas', description: 'Altas, actividad y quiénes son', url: '/dashboard/stats', icon: BarChart3 },
   { title: 'Usuarios', description: 'Buscar cuentas, Premium y suspensiones', url: '/dashboard/users', icon: Users },
   { title: 'Reportados', description: 'Denuncias pendientes de revisar', url: '/dashboard/reports', icon: Flag },
   { title: 'Debate', description: 'Publicaciones y comentarios', url: '/dashboard/debate', icon: MessagesSquare },

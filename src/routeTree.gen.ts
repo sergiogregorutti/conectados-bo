@@ -14,6 +14,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardUsersIndexRouteImport } from './routes/dashboard/users/index'
 import { Route as DashboardStorePurchasesIndexRouteImport } from './routes/dashboard/store-purchases/index'
+import { Route as DashboardStatsIndexRouteImport } from './routes/dashboard/stats/index'
 import { Route as DashboardReportsIndexRouteImport } from './routes/dashboard/reports/index'
 import { Route as DashboardNotificationsIndexRouteImport } from './routes/dashboard/notifications/index'
 import { Route as DashboardDebateIndexRouteImport } from './routes/dashboard/debate/index'
@@ -54,6 +55,11 @@ const DashboardStorePurchasesIndexRoute =
     path: '/store-purchases/',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardStatsIndexRoute = DashboardStatsIndexRouteImport.update({
+  id: '/stats/',
+  path: '/stats/',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardReportsIndexRoute = DashboardReportsIndexRouteImport.update({
   id: '/reports/',
   path: '/reports/',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/debate/': typeof DashboardDebateIndexRoute
   '/dashboard/notifications/': typeof DashboardNotificationsIndexRoute
   '/dashboard/reports/': typeof DashboardReportsIndexRoute
+  '/dashboard/stats/': typeof DashboardStatsIndexRoute
   '/dashboard/store-purchases/': typeof DashboardStorePurchasesIndexRoute
   '/dashboard/users/': typeof DashboardUsersIndexRoute
 }
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/dashboard/debate': typeof DashboardDebateIndexRoute
   '/dashboard/notifications': typeof DashboardNotificationsIndexRoute
   '/dashboard/reports': typeof DashboardReportsIndexRoute
+  '/dashboard/stats': typeof DashboardStatsIndexRoute
   '/dashboard/store-purchases': typeof DashboardStorePurchasesIndexRoute
   '/dashboard/users': typeof DashboardUsersIndexRoute
 }
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/dashboard/debate/': typeof DashboardDebateIndexRoute
   '/dashboard/notifications/': typeof DashboardNotificationsIndexRoute
   '/dashboard/reports/': typeof DashboardReportsIndexRoute
+  '/dashboard/stats/': typeof DashboardStatsIndexRoute
   '/dashboard/store-purchases/': typeof DashboardStorePurchasesIndexRoute
   '/dashboard/users/': typeof DashboardUsersIndexRoute
 }
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/dashboard/debate/'
     | '/dashboard/notifications/'
     | '/dashboard/reports/'
+    | '/dashboard/stats/'
     | '/dashboard/store-purchases/'
     | '/dashboard/users/'
   fileRoutesByTo: FileRoutesByTo
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/dashboard/debate'
     | '/dashboard/notifications'
     | '/dashboard/reports'
+    | '/dashboard/stats'
     | '/dashboard/store-purchases'
     | '/dashboard/users'
   id:
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/dashboard/debate/'
     | '/dashboard/notifications/'
     | '/dashboard/reports/'
+    | '/dashboard/stats/'
     | '/dashboard/store-purchases/'
     | '/dashboard/users/'
   fileRoutesById: FileRoutesById
@@ -285,6 +297,13 @@ declare module '@tanstack/react-router' {
       path: '/store-purchases'
       fullPath: '/dashboard/store-purchases/'
       preLoaderRoute: typeof DashboardStorePurchasesIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/stats/': {
+      id: '/dashboard/stats/'
+      path: '/stats'
+      fullPath: '/dashboard/stats/'
+      preLoaderRoute: typeof DashboardStatsIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/reports/': {
@@ -396,6 +415,7 @@ interface DashboardRouteChildren {
   DashboardDebateIndexRoute: typeof DashboardDebateIndexRoute
   DashboardNotificationsIndexRoute: typeof DashboardNotificationsIndexRoute
   DashboardReportsIndexRoute: typeof DashboardReportsIndexRoute
+  DashboardStatsIndexRoute: typeof DashboardStatsIndexRoute
   DashboardStorePurchasesIndexRoute: typeof DashboardStorePurchasesIndexRoute
   DashboardUsersIndexRoute: typeof DashboardUsersIndexRoute
 }
@@ -416,6 +436,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardDebateIndexRoute: DashboardDebateIndexRoute,
   DashboardNotificationsIndexRoute: DashboardNotificationsIndexRoute,
   DashboardReportsIndexRoute: DashboardReportsIndexRoute,
+  DashboardStatsIndexRoute: DashboardStatsIndexRoute,
   DashboardStorePurchasesIndexRoute: DashboardStorePurchasesIndexRoute,
   DashboardUsersIndexRoute: DashboardUsersIndexRoute,
 }
