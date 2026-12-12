@@ -236,7 +236,7 @@ function UsersPage() {
         </FilterField>
         <FilterField label="Plan" htmlFor="f-plan">
           <Select value={premiumFilter} onValueChange={(v) => handlePremiumChange(v as PremiumFilter)}>
-            <SelectTrigger id="f-plan" className="w-[150px]">
+            <SelectTrigger id="f-plan" className="w-[175px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -303,7 +303,7 @@ function UsersPage() {
         </FilterField>
         <FilterField label="Orden" htmlFor="f-order">
           <Select value={sortOrder} onValueChange={(v) => handleSortOrderChange(v as UserSortOrder)}>
-            <SelectTrigger id="f-order" className="w-[170px]">
+            <SelectTrigger id="f-order" className="w-[200px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

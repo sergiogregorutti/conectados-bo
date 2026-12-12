@@ -173,7 +173,7 @@ function AdsPage() {
         </FilterField>
         <FilterField label="Tipo" htmlFor="f-type">
           <Select value={typeFilter} onValueChange={(v) => handleTypeFilterChange(v as AdType | 'all')}>
-            <SelectTrigger id="f-type" className="w-[150px]">
+            <SelectTrigger id="f-type" className="w-[170px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -185,7 +185,7 @@ function AdsPage() {
         </FilterField>
         <FilterField label="Estado" htmlFor="f-status">
           <Select value={statusFilter} onValueChange={(v) => handleStatusFilterChange(v as 'all' | 'active' | 'inactive')}>
-            <SelectTrigger id="f-status" className="w-[150px]">
+            <SelectTrigger id="f-status" className="w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

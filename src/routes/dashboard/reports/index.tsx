@@ -111,7 +111,7 @@ function ReportsPage() {
         </FilterField>
         <FilterField label="Estado" htmlFor="f-status">
           <Select value={statusFilter} onValueChange={(v) => handleStatusChange(v as ReportsFilterStatus)}>
-            <SelectTrigger id="f-status" className="w-[180px]">
+            <SelectTrigger id="f-status" className="w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
