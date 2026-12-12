@@ -184,7 +184,7 @@ function CommunityCards({ snapshot }: { snapshot: StatsSnapshot }) {
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">La comunidad hoy</h2>
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
-        <StatCard label="Cuentas" value={formatNumber(t.accounts)} hint="Sin contar las borradas" />
+        <StatCard label="Cuentas" value={formatNumber(t.accounts)} hint="Sin contar las dadas de baja" />
         <StatCard
           label="Perfiles completos"
           value={formatPercent(pct(t.profilesComplete, t.accounts))}
@@ -222,7 +222,11 @@ function PeriodSection({ daily, today }: { daily: StatsDailyRow[]; today: string
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">Actividad del período</h2>
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <StatCard label="Cuentas creadas" value={formatNumber(signups)} />
+        <StatCard
+          label="Cuentas creadas"
+          value={formatNumber(signups)}
+          tooltip="Incluye las cuentas que después se dieron de baja. Por eso puede superar a Cuentas."
+        />
         <StatCard label="Matches" value={formatNumber(matches)} />
         <StatCard label="Mensajes" value={formatNumber(messages)} />
         <StatCard
