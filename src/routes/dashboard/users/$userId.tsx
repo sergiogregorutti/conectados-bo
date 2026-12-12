@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { PLATFORM_LABELS } from '@/lib/platform'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import {
@@ -174,6 +175,10 @@ function UserHeader({ user }: { user: UserDetail }) {
           <InfoLine label="Tienda" value={user.currentProvider ?? '—'} />
           <InfoLine label="Vencimiento premium" value={formatDate(user.premiumUntil)} />
           <InfoLine label="Registrado" value={formatDate(user.createdAt)} />
+          <InfoLine
+            label="Se registró desde"
+            value={user.platform ? PLATFORM_LABELS[user.platform] : '—'}
+          />
           {user.disabledAt && (
             <InfoLine label="Deshabilitado el" value={formatDate(user.disabledAt)} />
           )}

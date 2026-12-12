@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState, type MouseEvent } from 'react'
 import { z } from 'zod'
 import { Input } from '@/components/ui/input'
+import { FilterField } from '@/components/FilterField'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { ChevronLeft, ChevronRight, RefreshCw, Flag, Check, Trash2, X } from 'lucide-react'
 import { useApproveComment, useComments, useRemoveComment } from '@/hooks/useDebateComments'
@@ -110,27 +111,30 @@ function CommentsPage() {
       </div>
 
       {/* Filtros */}
-      <div className="filter-bar flex flex-wrap items-center gap-4">
-        <Input
-          placeholder="Buscar por texto o autor"
-          aria-label="Buscar por texto del comentario o nombre del autor"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full sm:w-[260px]"
-        />
-        <Select
-          value={statusFilter}
-          onValueChange={(v) => handleStatusChange(v as CommentStatusFilter)}
-        >
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Estado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="flagged">Marcados</SelectItem>
-            <SelectItem value="reported">Con denuncias</SelectItem>
-          </SelectContent>
-        </Select>
+      <div className="filter-bar flex flex-wrap items-end gap-4">
+        <FilterField label="Buscar" htmlFor="f-search" className="w-full sm:w-[260px]">
+          <Input
+              id="f-search"
+            placeholder="Buscar por texto o autor"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </FilterField>
+        <FilterField label="Estado" htmlFor="f-status">
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => handleStatusChange(v as CommentStatusFilter)}
+          >
+            <SelectTrigger id="f-status" className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los comentarios</SelectItem>
+              <SelectItem value="flagged">Marcados</SelectItem>
+              <SelectItem value="reported">Con denuncias</SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterField>
 
         {postId && (
           <Badge variant="secondary" className="gap-1">

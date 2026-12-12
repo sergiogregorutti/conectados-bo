@@ -6,6 +6,8 @@ export type UserSortBy = 'createdAt' | 'premiumUntil' | 'lastOnlineAt'
 export type UserGender = 'MALE' | 'FEMALE' | 'NON_BINARY' | 'TRANS_MALE' | 'TRANS_FEMALE'
 export type UserLastOnlineFilter = '24h' | '7d' | '30d' | 'inactive30d'
 export type UserSortOrder = 'asc' | 'desc'
+/** Plataforma con la que se creó la cuenta (user-agent del alta). */
+export type UserPlatform = 'ios' | 'android' | 'web'
 
 export interface UserSpend {
   currency: string
@@ -30,6 +32,8 @@ export interface User {
   realPersonVerifiedAt?: string | null
   /** Última conexión. Ausente en API vieja. */
   lastOnlineAt?: string | null
+  /** Plataforma del alta; null si no quedó registro. Ausente en API vieja. */
+  platform?: UserPlatform | null
   createdAt: string
 }
 
@@ -116,6 +120,7 @@ export interface UsersFilters {
   createdFrom?: string
   createdTo?: string
   lastOnline?: UserLastOnlineFilter
+  platform?: UserPlatform
   page?: number
   limit?: number
   sortBy?: UserSortBy

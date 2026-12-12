@@ -248,10 +248,15 @@
     min-width: 0;
   }
   .filter-bar > input:first-child,
-  .filter-bar > div:has(> input[type='date']) {
+  .filter-bar > :first-child:has(input:not([type='date'])),
+  .filter-bar > div:has(input[type='date']) {
     flex-basis: 100%;
   }
-  .filter-bar > div:has(> input[type='date']) > input {
+  .filter-bar > div > [data-slot='select-trigger'],
+  .filter-bar > div > input {
+    width: 100% !important;
+  }
+  .filter-bar div:has(> input[type='date']) > input {
     flex: 1 1 0;
     width: auto !important;
     min-width: 0;
