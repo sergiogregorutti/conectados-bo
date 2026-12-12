@@ -70,6 +70,7 @@ const formatComputedAt = (iso: string) =>
     month: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
   })
 
 function periodRange(period: StatsPeriod): { from: string; to: string } {
@@ -320,7 +321,10 @@ function WhoSection({ snapshot }: { snapshot: StatsSnapshot }) {
   const restCount = rest.reduce((a, b) => a + b.count, 0)
   const provinceTotal = snapshot.provinces.reduce((a, b) => a + b.count, 0)
   const provinceRows = [
-    ...top.map((r) => ({ label: r.province, count: r.count })),
+    ...top.map((r) => ({
+      label: r.province === 'Buenos Aires' ? 'Provincia de Buenos Aires' : r.province,
+      count: r.count,
+    })),
     ...(rest.length > 0 ? [{ label: `Otras ${rest.length} provincias`, count: restCount }] : []),
   ]
   const premiumRows = Object.entries(snapshot.premiumByProvider)
